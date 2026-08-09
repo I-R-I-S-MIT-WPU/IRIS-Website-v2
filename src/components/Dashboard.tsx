@@ -17,8 +17,12 @@ import {
   EyeOff,
   Pin,
   PinOff,
+  Search,
+  Download,
+  FileSpreadsheet,
 } from "lucide-react";
 import * as db from "../lib/db";
+import * as XLSX from "xlsx";
 
 type Tab =
   | "overview"
@@ -2548,13 +2552,125 @@ function GalleryTab() {
 
 // ─── Applications Tab ────────────────────────────────────
 
+const TECH_APPLICATION_DOMAINS = ["HARDWARE", "SOFTWARE"];
+const NON_TECH_APPLICATION_DOMAINS = [
+  "Content Writing",
+  "Content Creation",
+  "Editor",
+  "Designer",
+  "Events and Ops",
+  "Marketing",
+];
+
+function getWhyWordCount(value: unknown) {
+  return typeof value === "string"
+    ? value.trim().split(/\s+/).filter(Boolean).length
+    : 0;
+}
+
+function getCandidateKey(app: any) {
+  const normalize = (value: unknown) =>
+    String(value || "")
+      .trim()
+      .toLowerCase();
+  const prn = normalize(app?.prn);
+  const email = normalize(app?.email);
+  const name = normalize(app?.name);
+  const phone = normalize(app?.phone);
+
+  if (prn) return `prn:${prn}`;
+  if (email) return `email:${email}`;
+  if (!name && !phone) return `record:${app?.id || Math.random()}`;
+  return `name-phone:${name}:${phone}`;
+}
+
+function removeDuplicateApplications(applications: any[]) {
+  const candidates = new Map<string, any>();
+
+  applications.forEach((application) => {
+    const key = getCandidateKey(application);
+    const current = candidates.get(key);
+    if (!current) {
+      candidates.set(key, application);
+      return;
+    }
+
+    const currentWhyWords = getWhyWordCount(current.why);
+    const applicationWhyWords = getWhyWordCount(application.why);
+    const currentDate = new Date(current.created_at || 0).getTime();
+    const applicationDate = new Date(application.created_at || 0).getTime();
+
+    // Prefer the more complete Why IRIS answer. If equally complete, keep newest.
+    if (
+      applicationWhyWords > currentWhyWords ||
+      (applicationWhyWords === currentWhyWords && applicationDate > currentDate)
+    ) {
+      candidates.set(key, application);
+    }
+  });
+
+  return Array.from(candidates.values());
+}
+
+type ApplicationExport = {
+  id: string;
+  fileName: string;
+  adminName: string;
+  startDate: string;
+  endDate: string;
+  exportedAt: string;
+  rows: Record<string, unknown>[];
+};
+
+const APPLICATION_EXPORTS_KEY = "iris_application_exports";
+
+function readApplicationExports(): ApplicationExport[] {
+  try {
+    return JSON.parse(
+      localStorage.getItem(APPLICATION_EXPORTS_KEY) || "[]",
+    ) as ApplicationExport[];
+  } catch {
+    return [];
+  }
+}
+
+function formatExportDate(date: string) {
+  const [year, month, day] = date.split("-");
+  return `${day}-${month}-${year}`;
+}
+
+function applicationCreatedBetween(
+  application: any,
+  startDate: string,
+  endDate: string,
+) {
+  if (!startDate || !endDate || !application.created_at) return false;
+  const createdAt = new Date(application.created_at).getTime();
+  const start = new Date(`${startDate}T00:00:00`).getTime();
+  const end = new Date(`${endDate}T23:59:59.999`).getTime();
+  return createdAt >= start && createdAt <= end;
+}
+
 function ApplicationsTab() {
   const [apps, setApps] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [selected, setSelected] = useState<any | null>(null);
   const [domainFilter, setDomainFilter] = useState<string[]>([]);
+  const [allTechSelected, setAllTechSelected] = useState(false);
+  const [allNonTechSelected, setAllNonTechSelected] = useState(false);
+  const [searchInput, setSearchInput] = useState("");
+  const [searchTerm, setSearchTerm] = useState("");
+  const [exportStartDate, setExportStartDate] = useState("");
+  const [exportEndDate, setExportEndDate] = useState("");
+  const [exportHistory, setExportHistory] = useState<ApplicationExport[]>([]);
+  const [exportAdminName, setExportAdminName] = useState("");
+  const [exportModalOpen, setExportModalOpen] = useState(false);
   const [domainDropdownOpen, setDomainDropdownOpen] = useState(false);
   const domainDropdownRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    setExportHistory(readApplicationExports());
+  }, []);
 
   useEffect(() => {
     const onDocClick = (e: MouseEvent) => {
@@ -2598,14 +2714,65 @@ function ApplicationsTab() {
     return [];
   };
 
-  const filteredApps = apps.filter((app) => {
-    if (domainFilter.length === 0) return true;
-    return getDomainValues(app).some((domain: string) =>
-      domainFilter.some(
-        (filter) => normalizeDomain(domain) === normalizeDomain(filter),
-      ),
+  const displayedApps = removeDuplicateApplications(apps);
+  const filteredApps = displayedApps.filter((app) => {
+    const appDomains = getDomainValues(app).map(normalizeDomain);
+    const matchesAllTech =
+      allTechSelected &&
+      appDomains.some((domain: string) =>
+        TECH_APPLICATION_DOMAINS.map(normalizeDomain).includes(domain),
+      );
+    const matchesAllNonTech =
+      allNonTechSelected &&
+      appDomains.some((domain: string) =>
+        NON_TECH_APPLICATION_DOMAINS.map(normalizeDomain).includes(domain),
+      );
+    const matchesDomain =
+      (domainFilter.length === 0 && !allTechSelected && !allNonTechSelected) ||
+      matchesAllTech ||
+      matchesAllNonTech ||
+      getDomainValues(app).some((domain: string) =>
+        domainFilter.some(
+          (filter) => normalizeDomain(domain) === normalizeDomain(filter),
+        ),
+      );
+    const matchesSearch = normalizeDomain(app.name).includes(
+      normalizeDomain(searchTerm),
     );
+    return matchesDomain && matchesSearch;
   });
+
+  const toggleDomainGroup = (domains: string[]) => {
+    const normalizedDomains = domains.map(normalizeDomain);
+    const isTechGroup = domains === TECH_APPLICATION_DOMAINS;
+    const isSelected = isTechGroup ? allTechSelected : allNonTechSelected;
+
+    if (isTechGroup) setAllTechSelected(!isSelected);
+    else setAllNonTechSelected(!isSelected);
+
+    setDomainFilter((previous) => {
+      return previous.filter(
+        (selectedDomain) =>
+          !normalizedDomains.includes(normalizeDomain(selectedDomain)),
+      );
+    });
+  };
+
+  const toggleIndividualDomain = (domain: string) => {
+    const isTechDomain = TECH_APPLICATION_DOMAINS.some(
+      (item) => normalizeDomain(item) === normalizeDomain(domain),
+    );
+    if (isTechDomain) setAllTechSelected(false);
+    else setAllNonTechSelected(false);
+
+    setDomainFilter((previous) =>
+      previous.some((item) => normalizeDomain(item) === normalizeDomain(domain))
+        ? previous.filter(
+            (item) => normalizeDomain(item) !== normalizeDomain(domain),
+          )
+        : [...previous, domain],
+    );
+  };
 
   useEffect(() => {
     if (selected && !filteredApps.some((app) => app.id === selected.id)) {
@@ -2626,16 +2793,160 @@ function ApplicationsTab() {
     if (selected?.id === id) setSelected({ ...selected, status });
   };
 
+  const exportRows = (applications: any[]) =>
+    applications.map((app) => ({
+      Name: app.name || "",
+      PRN: app.prn || "",
+      Email: app.email || "",
+      Phone: app.phone || "",
+      Branch: app.branch || "",
+      Year: app.year || "",
+      Domains: Array.isArray(app.domains)
+        ? app.domains.join(", ")
+        : app.domains || "",
+      Interests: app.interests || "",
+      Experience: app.experience || "",
+      "Why IRIS": app.why || "",
+      Status: app.status || "pending",
+      "Applied At": app.created_at
+        ? new Date(app.created_at).toLocaleString()
+        : "",
+      "Resume URL": app.resume_url || "",
+    }));
+
+  const downloadExport = (exportFile: ApplicationExport) => {
+    const worksheet = XLSX.utils.json_to_sheet(exportFile.rows);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Applications");
+    XLSX.writeFile(workbook, exportFile.fileName);
+  };
+
+  const handleExport = () => {
+    if (!exportStartDate || !exportEndDate) {
+      alert("Please select both a start date and an end date.");
+      return;
+    }
+    if (exportStartDate > exportEndDate) {
+      alert("The start date cannot be after the end date.");
+      return;
+    }
+
+    setExportAdminName("");
+    setExportModalOpen(true);
+  };
+
+  const confirmExport = () => {
+    const adminName = exportAdminName.trim();
+    if (!adminName) return;
+
+    const applicationsInRange = displayedApps.filter((app) =>
+      applicationCreatedBetween(app, exportStartDate, exportEndDate),
+    );
+    const exportFile: ApplicationExport = {
+      id: `${Date.now()}`,
+      fileName: `IRIS ${formatExportDate(exportStartDate)} - ${formatExportDate(exportEndDate)}.xlsx`,
+      adminName,
+      startDate: exportStartDate,
+      endDate: exportEndDate,
+      exportedAt: new Date().toISOString(),
+      rows: exportRows(applicationsInRange),
+    };
+
+    downloadExport(exportFile);
+    const nextHistory = [exportFile, ...exportHistory].slice(0, 20);
+    setExportHistory(nextHistory);
+    localStorage.setItem(APPLICATION_EXPORTS_KEY, JSON.stringify(nextHistory));
+    setExportModalOpen(false);
+  };
+
   if (loading) return <p className='text-gray-500 text-sm'>Loading...</p>;
 
   return (
     <div className='grid grid-cols-1 lg:grid-cols-3 gap-6'>
+      {exportModalOpen && (
+        <div
+          className='fixed inset-0 z-[100] flex items-center justify-center bg-black/75 backdrop-blur-sm px-4'
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget) setExportModalOpen(false);
+          }}>
+          <div
+            role='dialog'
+            aria-modal='true'
+            aria-labelledby='export-admin-title'
+            className='w-full max-w-md rounded-2xl border border-white/10 bg-zinc-900 p-6 shadow-2xl shadow-black/50'>
+            <div className='flex items-start gap-3 mb-5'>
+              <div className='flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-iris-purple/15'>
+                <FileSpreadsheet className='h-5 w-5 text-iris-purple' />
+              </div>
+              <div>
+                <h3
+                  id='export-admin-title'
+                  className='text-lg font-semibold text-white'>
+                  Export applications
+                </h3>
+                <p className='mt-1 text-xs leading-5 text-gray-500'>
+                  Enter your name so this export can be identified in the
+                  history.
+                </p>
+              </div>
+            </div>
+            <label className='flex flex-col gap-2 text-xs font-medium text-gray-400'>
+              Admin name
+              <input
+                autoFocus
+                value={exportAdminName}
+                onChange={(e) => setExportAdminName(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") confirmExport();
+                  if (e.key === "Escape") setExportModalOpen(false);
+                }}
+                placeholder='e.g. Aryan Sharma'
+                className='w-full rounded-lg border border-white/10 bg-zinc-950 px-3 py-2.5 text-sm text-white outline-none transition-colors placeholder:text-gray-600 focus:border-iris-purple'
+              />
+            </label>
+            <div className='mt-6 flex justify-end gap-2'>
+              <button
+                type='button'
+                onClick={() => setExportModalOpen(false)}
+                className='rounded-lg border border-white/10 px-4 py-2 text-sm text-gray-400 transition-colors hover:border-white/20 hover:text-white'>
+                Cancel
+              </button>
+              <button
+                type='button'
+                onClick={confirmExport}
+                disabled={!exportAdminName.trim()}
+                className='flex items-center gap-2 rounded-lg bg-iris-purple px-4 py-2 text-sm text-white transition-colors hover:bg-iris-purple/80 disabled:cursor-not-allowed disabled:opacity-40'>
+                <Download className='h-4 w-4' />
+                Create Excel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
       <div className='lg:col-span-2'>
         <div className='flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6'>
           <h2 className='text-white font-semibold text-lg'>
             Applications ({filteredApps.length})
           </h2>
           <div className='flex flex-col sm:flex-row gap-2'>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                setSearchTerm(searchInput.trim());
+              }}
+              className='flex gap-2'>
+              <input
+                value={searchInput}
+                onChange={(e) => setSearchInput(e.target.value)}
+                placeholder='Search candidate name'
+                className='bg-zinc-900 border border-white/10 px-3 py-2 rounded-lg text-sm text-white placeholder:text-gray-500 outline-none focus:border-iris-purple'
+              />
+              <button
+                type='submit'
+                className='flex items-center gap-2 bg-iris-purple hover:bg-iris-purple/80 text-white px-3 py-2 rounded-lg text-sm'>
+                <Search className='w-4 h-4' /> Search
+              </button>
+            </form>
             <div
               className='relative text-xs text-gray-400'
               ref={domainDropdownRef}>
@@ -2679,19 +2990,26 @@ function ApplicationsTab() {
                       TECH
                     </div>
                     <div className='flex flex-col gap-2 mt-2'>
-                      {["HARDWARE", "SOFTWARE"].map((opt) => {
-                        const active = domainFilter.includes(opt);
+                      <button
+                        type='button'
+                        onClick={() =>
+                          toggleDomainGroup(TECH_APPLICATION_DOMAINS)
+                        }
+                        className={`text-left px-3 py-2 rounded-lg transition-all ${
+                          allTechSelected
+                            ? "bg-iris-purple/20 border border-iris-purple text-iris-purple"
+                            : "bg-transparent text-gray-300 hover:bg-white/5"
+                        }`}>
+                        ALL TECH
+                      </button>
+                      {TECH_APPLICATION_DOMAINS.map((opt) => {
+                        const active =
+                          !allTechSelected && domainFilter.includes(opt);
                         return (
                           <button
                             key={opt}
                             type='button'
-                            onClick={() =>
-                              setDomainFilter((prev) =>
-                                active
-                                  ? prev.filter((i) => i !== opt)
-                                  : [...prev, opt],
-                              )
-                            }
+                            onClick={() => toggleIndividualDomain(opt)}
                             className={`text-left px-3 py-2 rounded-lg transition-all w-full ${
                               active
                                 ? "bg-iris-purple/20 border border-iris-purple text-iris-purple"
@@ -2709,26 +3027,26 @@ function ApplicationsTab() {
                       NON TECH
                     </div>
                     <div className='flex flex-col gap-2 mt-2'>
-                      {[
-                        "Content Writing",
-                        "Content Creation",
-                        "Editor",
-                        "Designer",
-                        "Event And Ops",
-                        "Marketing",
-                      ].map((opt) => {
-                        const active = domainFilter.includes(opt);
+                      <button
+                        type='button'
+                        onClick={() =>
+                          toggleDomainGroup(NON_TECH_APPLICATION_DOMAINS)
+                        }
+                        className={`text-left px-3 py-2 rounded-lg transition-all ${
+                          allNonTechSelected
+                            ? "bg-iris-purple/20 border border-iris-purple text-iris-purple"
+                            : "bg-transparent text-gray-300 hover:bg-white/5"
+                        }`}>
+                        ALL NON TECH
+                      </button>
+                      {NON_TECH_APPLICATION_DOMAINS.map((opt) => {
+                        const active =
+                          !allNonTechSelected && domainFilter.includes(opt);
                         return (
                           <button
                             key={opt}
                             type='button'
-                            onClick={() =>
-                              setDomainFilter((prev) =>
-                                active
-                                  ? prev.filter((i) => i !== opt)
-                                  : [...prev, opt],
-                              )
-                            }
+                            onClick={() => toggleIndividualDomain(opt)}
                             className={`text-left px-3 py-2 rounded-lg transition-all w-full ${
                               active
                                 ? "bg-iris-purple/20 border border-iris-purple text-iris-purple"
@@ -2744,7 +3062,11 @@ function ApplicationsTab() {
                   <div className='mt-3 flex items-center justify-between gap-2'>
                     <button
                       type='button'
-                      onClick={() => setDomainFilter([])}
+                      onClick={() => {
+                        setDomainFilter([]);
+                        setAllTechSelected(false);
+                        setAllNonTechSelected(false);
+                      }}
                       className='text-sm text-gray-400 hover:text-white'>
                       Clear
                     </button>
@@ -2762,6 +3084,71 @@ function ApplicationsTab() {
             </div>
           </div>
         </div>
+        <div className='bg-zinc-900/80 border border-white/5 rounded-xl p-4 mb-6'>
+          <div className='flex items-center gap-2 mb-3'>
+            <FileSpreadsheet className='w-4 h-4 text-iris-purple' />
+            <h3 className='text-white text-sm font-semibold'>
+              Export applications
+            </h3>
+          </div>
+          <div className='flex flex-col sm:flex-row sm:items-end gap-3'>
+            <label className='flex flex-col gap-1 text-xs text-gray-500'>
+              Start date
+              <input
+                type='date'
+                value={exportStartDate}
+                onChange={(e) => setExportStartDate(e.target.value)}
+                className='bg-zinc-950 border border-white/10 rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-iris-purple'
+              />
+            </label>
+            <label className='flex flex-col gap-1 text-xs text-gray-500'>
+              End date
+              <input
+                type='date'
+                value={exportEndDate}
+                onChange={(e) => setExportEndDate(e.target.value)}
+                className='bg-zinc-950 border border-white/10 rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-iris-purple'
+              />
+            </label>
+            <button
+              type='button'
+              onClick={handleExport}
+              className='flex items-center justify-center gap-2 bg-iris-purple hover:bg-iris-purple/80 text-white px-4 py-2 rounded-lg text-sm'>
+              <Download className='w-4 h-4' /> Export Excel
+            </button>
+          </div>
+        </div>
+        {exportHistory.length > 0 && (
+          <div className='bg-zinc-900/80 border border-white/5 rounded-xl p-4 mb-6'>
+            <h3 className='text-white text-sm font-semibold mb-3'>
+              Previous exports
+            </h3>
+            <div className='space-y-2'>
+              {exportHistory.map((exportFile) => (
+                <div
+                  key={exportFile.id}
+                  className='flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-t border-white/5 pt-2'>
+                  <div>
+                    <p className='text-gray-300 text-xs'>
+                      {exportFile.fileName}
+                    </p>
+                    <p className='text-gray-600 text-[11px]'>
+                      Exported by {exportFile.adminName} on{" "}
+                      {new Date(exportFile.exportedAt).toLocaleString()} ·{" "}
+                      {exportFile.rows.length} applications
+                    </p>
+                  </div>
+                  <button
+                    type='button'
+                    onClick={() => downloadExport(exportFile)}
+                    className='flex items-center gap-1 text-iris-purple hover:text-white text-xs'>
+                    <Download className='w-3.5 h-3.5' /> Download
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
         {filteredApps.length === 0 ? (
           <p className='text-gray-500 text-sm'>
             No applications match the selected filters.

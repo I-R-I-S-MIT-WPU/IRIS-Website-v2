@@ -193,7 +193,7 @@ export default function Recruitments() {
                 </li>
                 <li className='flex items-start gap-2'>
                   <Check className='w-4 h-4 text-iris-purple mt-0.5 shrink-0' />
-                  <span>Do not fill the form multiple times</span>
+                  <span>Do not the form multiple times</span>
                 </li>
               </ul>
               <a
