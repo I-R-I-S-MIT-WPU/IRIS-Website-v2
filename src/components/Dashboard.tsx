@@ -138,7 +138,7 @@ function OverviewTab({ onNavigate }: { onNavigate: (t: Tab) => void }) {
           events: e?.length || 0,
           projects: p?.length || 0,
           members: m?.length || 0,
-          applications: a?.length || 0,
+          applications: removeDuplicateApplications(a || []).length,
         }),
       )
       .catch(() => {});
@@ -2622,18 +2622,6 @@ type ApplicationExport = {
   rows: Record<string, unknown>[];
 };
 
-const APPLICATION_EXPORTS_KEY = "iris_application_exports";
-
-function readApplicationExports(): ApplicationExport[] {
-  try {
-    return JSON.parse(
-      localStorage.getItem(APPLICATION_EXPORTS_KEY) || "[]",
-    ) as ApplicationExport[];
-  } catch {
-    return [];
-  }
-}
-
 function formatExportDate(date: string) {
   const [year, month, day] = date.split("-");
   return `${day}-${month}-${year}`;
@@ -2665,11 +2653,27 @@ function ApplicationsTab() {
   const [exportHistory, setExportHistory] = useState<ApplicationExport[]>([]);
   const [exportAdminName, setExportAdminName] = useState("");
   const [exportModalOpen, setExportModalOpen] = useState(false);
+  const [removeDuplicatesOnExport, setRemoveDuplicatesOnExport] =
+    useState(false);
   const [domainDropdownOpen, setDomainDropdownOpen] = useState(false);
   const domainDropdownRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    setExportHistory(readApplicationExports());
+    db.getApplicationExports()
+      .then((records) =>
+        setExportHistory(
+          (records || []).map((record: any) => ({
+            id: record.id,
+            fileName: record.file_name,
+            adminName: record.admin_name,
+            startDate: record.start_date,
+            endDate: record.end_date,
+            exportedAt: record.exported_at,
+            rows: record.rows || [],
+          })),
+        ),
+      )
+      .catch(() => setExportHistory([]));
   }, []);
 
   useEffect(() => {
@@ -2714,8 +2718,8 @@ function ApplicationsTab() {
     return [];
   };
 
-  const displayedApps = removeDuplicateApplications(apps);
-  const filteredApps = displayedApps.filter((app) => {
+  const uniqueApps = removeDuplicateApplications(apps);
+  const filteredApps = apps.filter((app) => {
     const appDomains = getDomainValues(app).map(normalizeDomain);
     const matchesAllTech =
       allTechSelected &&
@@ -2832,16 +2836,20 @@ function ApplicationsTab() {
     }
 
     setExportAdminName("");
+    setRemoveDuplicatesOnExport(false);
     setExportModalOpen(true);
   };
 
-  const confirmExport = () => {
+  const confirmExport = async () => {
     const adminName = exportAdminName.trim();
     if (!adminName) return;
 
-    const applicationsInRange = displayedApps.filter((app) =>
+    const applicationsInRange = apps.filter((app) =>
       applicationCreatedBetween(app, exportStartDate, exportEndDate),
     );
+    const applicationsToExport = removeDuplicatesOnExport
+      ? removeDuplicateApplications(applicationsInRange)
+      : applicationsInRange;
     const exportFile: ApplicationExport = {
       id: `${Date.now()}`,
       fileName: `IRIS ${formatExportDate(exportStartDate)} - ${formatExportDate(exportEndDate)}.xlsx`,
@@ -2849,14 +2857,29 @@ function ApplicationsTab() {
       startDate: exportStartDate,
       endDate: exportEndDate,
       exportedAt: new Date().toISOString(),
-      rows: exportRows(applicationsInRange),
+      rows: exportRows(applicationsToExport),
     };
 
-    downloadExport(exportFile);
-    const nextHistory = [exportFile, ...exportHistory].slice(0, 20);
-    setExportHistory(nextHistory);
-    localStorage.setItem(APPLICATION_EXPORTS_KEY, JSON.stringify(nextHistory));
-    setExportModalOpen(false);
+    try {
+      const savedRecord = await db.createApplicationExport({
+        file_name: exportFile.fileName,
+        admin_name: exportFile.adminName,
+        start_date: exportFile.startDate,
+        end_date: exportFile.endDate,
+        exported_at: exportFile.exportedAt,
+        rows: exportFile.rows,
+      });
+      const savedExport: ApplicationExport = {
+        ...exportFile,
+        id: savedRecord.id,
+        exportedAt: savedRecord.exported_at,
+      };
+      downloadExport(savedExport);
+      setExportHistory((previous) => [savedExport, ...previous]);
+      setExportModalOpen(false);
+    } catch {
+      alert("The export could not be saved online. Please try again.");
+    }
   };
 
   if (loading) return <p className='text-gray-500 text-sm'>Loading...</p>;
@@ -2904,6 +2927,24 @@ function ApplicationsTab() {
                 className='w-full rounded-lg border border-white/10 bg-zinc-950 px-3 py-2.5 text-sm text-white outline-none transition-colors placeholder:text-gray-600 focus:border-iris-purple'
               />
             </label>
+            <label className='mt-4 flex cursor-pointer items-start gap-3 rounded-lg border border-white/10 bg-zinc-950/70 p-3'>
+              <input
+                type='checkbox'
+                checked={removeDuplicatesOnExport}
+                onChange={(e) => setRemoveDuplicatesOnExport(e.target.checked)}
+                className='mt-0.5 h-4 w-4 accent-[var(--color-iris-purple)]'
+              />
+              <span>
+                <span className='block text-sm text-gray-200'>
+                  Remove duplicate applications
+                </span>
+                <span className='mt-1 block text-xs leading-5 text-gray-500'>
+                  Keep every record in the Applications page, but include only
+                  the most complete submission for each candidate in this Excel
+                  file.
+                </span>
+              </span>
+            </label>
             <div className='mt-6 flex justify-end gap-2'>
               <button
                 type='button'
@@ -2925,9 +2966,18 @@ function ApplicationsTab() {
       )}
       <div className='lg:col-span-2'>
         <div className='flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6'>
-          <h2 className='text-white font-semibold text-lg'>
-            Applications ({filteredApps.length})
-          </h2>
+          <div>
+            <h2 className='text-white font-semibold text-lg'>Applications</h2>
+            <div className='mt-1 flex items-center gap-3 text-xs text-gray-500'>
+              <span>
+                Unique ·{" "}
+                <span className='text-gray-400'>{uniqueApps.length}</span>
+              </span>
+              <span>
+                Total · <span className='text-gray-400'>{apps.length}</span>
+              </span>
+            </div>
+          </div>
           <div className='flex flex-col sm:flex-row gap-2'>
             <form
               onSubmit={(e) => {

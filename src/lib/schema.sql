@@ -101,6 +101,17 @@ create table if not exists applications (
   created_at timestamptz default now()
 );
 
+-- Shared application export history
+create table if not exists application_exports (
+  id uuid primary key default gen_random_uuid(),
+  file_name text not null,
+  admin_name text not null,
+  start_date date not null,
+  end_date date not null,
+  exported_at timestamptz not null default now(),
+  rows jsonb not null default '[]'::jsonb
+);
+
 -- Enable RLS but allow public read on content tables
 alter table blogs enable row level security;
 alter table events enable row level security;
@@ -109,6 +120,7 @@ alter table members enable row level security;
 alter table mentors enable row level security;
 alter table gallery enable row level security;
 alter table applications enable row level security;
+alter table application_exports enable row level security;
 
 -- Public read policies
 create policy "Public read blogs" on blogs for select using (true);
@@ -129,3 +141,4 @@ create policy "Anon manage members" on members for all using (true) with check (
 create policy "Anon manage mentors" on mentors for all using (true) with check (true);
 create policy "Anon manage gallery" on gallery for all using (true) with check (true);
 create policy "Anon manage applications" on applications for all using (true) with check (true);
+create policy "Anon manage application exports" on application_exports for all using (true) with check (true);
