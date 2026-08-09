@@ -286,8 +286,27 @@ export async function createApplicationExport(
     .insert(exportRecord)
     .select()
     .single();
-  if (error) throw error;
+  if (error) {
+    throw new Error(
+      `Unable to save application export (${error.code || "unknown"}): ${error.message}`,
+    );
+  }
   return data;
+}
+
+export function subscribeToApplicationExports(onChange: () => void) {
+  return supabase
+    .channel("application-exports-realtime")
+    .on(
+      "postgres_changes",
+      { event: "*", schema: "public", table: "application_exports" },
+      onChange,
+    )
+    .subscribe();
+}
+
+export async function unsubscribeFromApplicationExports(channel: any) {
+  await supabase.removeChannel(channel);
 }
 
 export async function createApplication(app: Record<string, any>) {

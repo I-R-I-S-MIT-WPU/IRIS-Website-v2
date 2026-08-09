@@ -2659,21 +2659,29 @@ function ApplicationsTab() {
   const domainDropdownRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    db.getApplicationExports()
-      .then((records) =>
-        setExportHistory(
-          (records || []).map((record: any) => ({
-            id: record.id,
-            fileName: record.file_name,
-            adminName: record.admin_name,
-            startDate: record.start_date,
-            endDate: record.end_date,
-            exportedAt: record.exported_at,
-            rows: record.rows || [],
-          })),
-        ),
-      )
-      .catch(() => setExportHistory([]));
+    const loadExportHistory = () =>
+      db
+        .getApplicationExports()
+        .then((records) =>
+          setExportHistory(
+            (records || []).map((record: any) => ({
+              id: record.id,
+              fileName: record.file_name,
+              adminName: record.admin_name,
+              startDate: record.start_date,
+              endDate: record.end_date,
+              exportedAt: record.exported_at,
+              rows: record.rows || [],
+            })),
+          ),
+        )
+        .catch(() => setExportHistory([]));
+
+    loadExportHistory();
+    const channel = db.subscribeToApplicationExports(loadExportHistory);
+    return () => {
+      void db.unsubscribeFromApplicationExports(channel);
+    };
   }, []);
 
   useEffect(() => {
@@ -2877,8 +2885,11 @@ function ApplicationsTab() {
       downloadExport(savedExport);
       setExportHistory((previous) => [savedExport, ...previous]);
       setExportModalOpen(false);
-    } catch {
-      alert("The export could not be saved online. Please try again.");
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : "Unknown Supabase error";
+      console.error("Application export failed:", error);
+      alert(`The export could not be saved online.\n\n${message}`);
     }
   };
 

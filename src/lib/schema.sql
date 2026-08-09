@@ -141,4 +141,27 @@ create policy "Anon manage members" on members for all using (true) with check (
 create policy "Anon manage mentors" on mentors for all using (true) with check (true);
 create policy "Anon manage gallery" on gallery for all using (true) with check (true);
 create policy "Anon manage applications" on applications for all using (true) with check (true);
-create policy "Anon manage application exports" on application_exports for all using (true) with check (true);
+drop policy if exists "Anon manage application exports" on application_exports;
+drop policy if exists "Application exports read" on application_exports;
+drop policy if exists "Application exports insert" on application_exports;
+drop policy if exists "Application exports update" on application_exports;
+drop policy if exists "Application exports delete" on application_exports;
+
+create policy "Application exports read" on application_exports
+  for select to anon, authenticated using (true);
+create policy "Application exports insert" on application_exports
+  for insert to anon, authenticated with check (true);
+create policy "Application exports update" on application_exports
+  for update to anon, authenticated using (true) with check (true);
+create policy "Application exports delete" on application_exports
+  for delete to anon, authenticated using (true);
+
+grant select, insert, update, delete on table application_exports to anon, authenticated;
+
+-- Enable realtime updates for the shared export history.
+do $$
+begin
+  alter publication supabase_realtime add table public.application_exports;
+exception
+  when duplicate_object then null;
+end $$;
