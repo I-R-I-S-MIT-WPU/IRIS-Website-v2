@@ -32,7 +32,8 @@ type Tab =
   | "members"
   | "mentors"
   | "gallery"
-  | "applications";
+  | "applications"
+  | "newsletters";
 
 export default function Dashboard() {
   const navigate = useNavigate();
@@ -58,6 +59,7 @@ export default function Dashboard() {
     { key: "mentors", label: "Mentors", icon: Users },
     { key: "gallery", label: "Gallery", icon: ImageIcon },
     { key: "applications", label: "Applications", icon: FileText },
+    { key: "newsletters", label: "Newsletters", icon: FileText },
   ];
 
   return (
@@ -106,8 +108,9 @@ export default function Dashboard() {
         {tab === "projects" && <ProjectsTab />}
         {tab === "members" && <MembersTab />}
         {tab === "mentors" && <MentorsTab />}
-        {tab === "gallery" && <GalleryTab />}
-        {tab === "applications" && <ApplicationsTab />}
+        { tab === "gallery" && <GalleryTab /> }
+        { tab === "applications" && <ApplicationsTab /> }
+        { tab === "newsletters" && <NewslettersTab /> }
       </div>
     </section>
   );
@@ -122,6 +125,7 @@ function OverviewTab({ onNavigate }: { onNavigate: (t: Tab) => void }) {
     projects: 0,
     members: 0,
     applications: 0,
+    newsletters: 0,
   });
 
   useEffect(() => {
@@ -131,14 +135,16 @@ function OverviewTab({ onNavigate }: { onNavigate: (t: Tab) => void }) {
       db.getProjects(),
       db.getMembers(),
       db.getApplications(),
+      db.getNewsletters(),
     ])
-      .then(([b, e, p, m, a]) =>
+      .then(([b, e, p, m, a, n]) =>
         setCounts({
           blogs: b?.length || 0,
           events: e?.length || 0,
           projects: p?.length || 0,
           members: m?.length || 0,
           applications: removeDuplicateApplications(a || []).length,
+          newsletters: n?.length || 0,
         }),
       )
       .catch(() => {});
@@ -154,6 +160,7 @@ function OverviewTab({ onNavigate }: { onNavigate: (t: Tab) => void }) {
       value: counts.applications,
       tab: "applications" as Tab,
     },
+    { label: "Newsletters", value: counts.newsletters, tab: "newsletters" as Tab },
   ];
 
   return (
@@ -3346,6 +3353,471 @@ function ApplicationsTab() {
           </p>
         )}
       </div>
+    </div>
+  );
+}
+
+// ─── Newsletters Tab ───────────────────────────────────────
+
+const NEWSLETTER_TAGS = [
+  "Technology",
+  "Design",
+  "Research",
+  "Engineering",
+  "Development",
+  "Events",
+];
+
+function NewslettersTab() {
+  const [rows, setRows] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [editing, setEditing] = useState<any | null>(null);
+  const [creating, setCreating] = useState(false);
+
+  const load = () => {
+    db.getNewsletters()
+      .then((d) => {
+        setRows(d || []);
+        setLoading(false);
+      })
+      .catch(() => setLoading(false));
+  };
+  useEffect(load, []);
+
+  const handleDelete = async (id: string) => {
+    if (!confirm("Delete this newsletter?")) return;
+    await db.deleteNewsletter(id);
+    load();
+  };
+
+  const handleSave = async (data: Record<string, any>) => {
+    if (editing) await db.updateNewsletter(editing.id, data);
+    else await db.createNewsletter(data);
+    setEditing(null);
+    setCreating(false);
+    load();
+  };
+
+  if (creating || editing) {
+    return (
+      <NewsletterEditor
+        initial={editing}
+        onSave={handleSave}
+        onCancel={() => {
+          setEditing(null);
+          setCreating(false);
+        }}
+      />
+    );
+  }
+
+  return (
+    <div>
+      <div className='flex items-center justify-between mb-6'>
+        <h2 className='text-white font-semibold text-lg'>Newsletters</h2>
+        <button
+          onClick={() => setCreating(true)}
+          className='flex items-center gap-2 bg-iris-purple hover:bg-iris-purple/80 text-white px-4 py-2 rounded-lg text-sm font-medium cursor-pointer transition-all'>
+          <Plus className='w-4 h-4' /> New Newsletter
+        </button>
+      </div>
+      {loading ? (
+        <p className='text-gray-500 text-sm'>Loading...</p>
+      ) : rows.length === 0 ? (
+        <p className='text-gray-500 text-sm'>No newsletters yet.</p>
+      ) : (
+        <div className='space-y-3'>
+          {rows.map((row) => (
+             <div
+             key={row.id}
+             className={`flex items-center gap-4 bg-zinc-900/80 border border-white/5 rounded-xl p-4 ${row.visible === false ? "opacity-50" : ""}`}>
+             {row.image && (
+               <img
+                 src={row.image}
+                 alt=''
+                 referrerPolicy='no-referrer'
+                 className='w-16 h-12 rounded-lg object-cover shrink-0'
+               />
+             )}
+             <div className='flex-grow min-w-0'>
+               <p className='text-white font-medium text-sm truncate'>
+                 {row.title}
+               </p>
+               <p className='text-gray-500 text-xs'>
+                 {row.author} &middot; {row.tag} &middot; {row.date || "—"}
+               </p>
+             </div>
+             <div className='flex items-center gap-1 shrink-0'>
+               <button
+                 onClick={async () => {
+                   await db.updateNewsletter(row.id, { pinned: !row.pinned });
+                   load();
+                 }}
+                 className={`p-2 cursor-pointer ${row.pinned ? "text-iris-purple hover:text-iris-purple/80" : "text-gray-600 hover:text-iris-purple"}`}
+                 title={row.pinned ? "Pinned" : "Pin to top"}>
+                 {row.pinned ? (
+                   <Pin className='w-4 h-4 fill-current' />
+                 ) : (
+                   <PinOff className='w-4 h-4' />
+                 )}
+               </button>
+               <button
+                 onClick={async () => {
+                   await db.updateNewsletter(row.id, { visible: !row.visible });
+                   load();
+                 }}
+                 className={`p-2 cursor-pointer ${row.visible === false ? "text-gray-600 hover:text-white" : "text-emerald-400 hover:text-emerald-300"}`}
+                 title={row.visible === false ? "Hidden" : "Visible"}>
+                 {row.visible === false ? (
+                   <EyeOff className='w-4 h-4' />
+                 ) : (
+                   <Eye className='w-4 h-4' />
+                 )}
+               </button>
+               <button
+                 onClick={() => setEditing(row)}
+                 className='text-gray-400 hover:text-white p-2 cursor-pointer'>
+                 <Pencil className='w-4 h-4' />
+               </button>
+               <button
+                 onClick={() => handleDelete(row.id)}
+                 className='text-gray-400 hover:text-red-400 p-2 cursor-pointer'>
+                 <Trash2 className='w-4 h-4' />
+               </button>
+             </div>
+           </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function NewsletterEditor({
+  initial,
+  onSave,
+  onCancel,
+}: {
+  initial: any;
+  onSave: (d: Record<string, any>) => void;
+  onCancel: () => void;
+}) {
+  const [form, setForm] = useState({
+    title: initial?.title || "",
+    brief_heading: initial?.brief_heading || "",
+    excerpt: initial?.excerpt || "",
+    content: initial?.content || "",
+    image: initial?.image || "",
+    image_resolution: initial?.image_resolution || "1080p",
+    image_orientation: initial?.image_orientation || "Landscape",
+    newsletter_file: initial?.newsletter_file || "",
+    likes: initial?.likes || "0",
+    views: initial?.views || "0",
+    date:
+      initial?.date ||
+      new Date().toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      }),
+  });
+
+  const [authors, setAuthors] = useState<string[]>(
+    initial?.author ? initial.author.split(",").map((s: string) => s.trim()).filter(Boolean) : []
+  );
+  const [authorInput, setAuthorInput] = useState("");
+
+  const [selectedTags, setSelectedTags] = useState<string[]>(
+    initial?.tag ? initial.tag.split(",").map((s: string) => s.trim()).filter(Boolean) : []
+  );
+
+  const [uploading, setUploading] = useState(false);
+  const [uploadingDoc, setUploadingDoc] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [imagePreview, setImagePreview] = useState(initial?.image || "");
+  const fileRef = useRef<HTMLInputElement>(null);
+  const docRef = useRef<HTMLInputElement>(null);
+
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploading(true);
+    try {
+      const path = `newsletter/${Date.now()}_${file.name}`;
+      const url = await db.uploadFile("images", path, file);
+      setForm((p) => ({ ...p, image: url }));
+      setImagePreview(url);
+    } catch {
+      alert("Upload failed");
+    }
+    setUploading(false);
+  };
+
+  const handleDocUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingDoc(true);
+    try {
+      const path = `newsletter_docs/${Date.now()}_${file.name}`;
+      const url = await db.uploadFile("images", path, file);
+      setForm((p) => ({ ...p, newsletter_file: url }));
+    } catch {
+      alert("Document upload failed");
+    }
+    setUploadingDoc(false);
+  };
+
+  const handleAddAuthor = () => {
+    if (authorInput.trim() && !authors.includes(authorInput.trim())) {
+      setAuthors([...authors, authorInput.trim()]);
+      setAuthorInput("");
+    }
+  };
+
+  const handleToggleTag = (tag: string) => {
+    if (selectedTags.includes(tag)) {
+      setSelectedTags(selectedTags.filter((t) => t !== tag));
+    } else {
+      setSelectedTags([...selectedTags, tag]);
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!form.title || authors.length === 0) {
+      alert("Title and at least one author are required");
+      return;
+    }
+    setSaving(true);
+    try {
+      await onSave({
+        ...form,
+        author: authors.join(", "),
+        tag: selectedTags.join(", "),
+      });
+    } catch (err: any) {
+      alert("Error saving: " + (err.message || "Ensure the database table is correctly configured."));
+    }
+    setSaving(false);
+  };
+
+  const inputClass =
+    "w-full bg-zinc-900 border border-white/10 focus:border-iris-purple/50 rounded-lg px-4 py-3 text-white text-sm outline-none transition-colors";
+
+  return (
+    <div>
+      <button
+        onClick={onCancel}
+        className='flex items-center gap-1 text-gray-400 hover:text-white text-sm mb-6 cursor-pointer'>
+        <ChevronLeft className='w-4 h-4' /> Back
+      </button>
+      <h2 className='text-white font-semibold text-lg mb-6'>
+        {initial ? "Edit Newsletter" : "New Newsletter"}
+      </h2>
+
+      <form onSubmit={handleSubmit} className='max-w-3xl space-y-8'>
+        
+        {/* Core Info */}
+        <div className="space-y-6">
+          <div>
+            <label className='text-gray-400 text-xs uppercase tracking-wider block mb-1.5'>Title *</label>
+            <input
+              type='text'
+              value={form.title}
+              onChange={(e) => setForm((p) => ({ ...p, title: e.target.value }))}
+              className={inputClass}
+              placeholder='Newsletter title'
+            />
+          </div>
+
+          <div>
+            <label className='text-gray-400 text-xs uppercase tracking-wider block mb-1.5'>Brief Heading</label>
+            <input
+              type='text'
+              value={form.brief_heading}
+              onChange={(e) => setForm((p) => ({ ...p, brief_heading: e.target.value }))}
+              className={inputClass}
+              placeholder='Large italicized heading for the article...'
+            />
+          </div>
+
+          <div>
+            <label className='text-gray-400 text-xs uppercase tracking-wider block mb-1.5'>Authors *</label>
+            <div className="flex flex-wrap gap-2 mb-3">
+              {authors.map(author => (
+                <span key={author} className="flex items-center gap-1.5 bg-zinc-800 border border-white/10 text-white text-sm px-3 py-1.5 rounded-full">
+                  {author}
+                  <button type="button" onClick={() => setAuthors(authors.filter(a => a !== author))} className="text-gray-400 hover:text-white ml-1">&times;</button>
+                </span>
+              ))}
+            </div>
+            <div className="flex items-center gap-3">
+              <input
+                type='text'
+                value={authorInput}
+                onChange={(e) => setAuthorInput(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), handleAddAuthor())}
+                className={inputClass}
+                placeholder='Add author name...'
+              />
+              <button type="button" onClick={handleAddAuthor} className="bg-zinc-800 hover:bg-zinc-700 text-white px-4 py-3 rounded-lg text-sm border border-white/10 transition-colors">
+                Add
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label className='text-gray-400 text-xs uppercase tracking-wider block mb-1.5'>Tags</label>
+            <div className="flex flex-wrap gap-2">
+              {NEWSLETTER_TAGS.map(tag => (
+                <button
+                  key={tag}
+                  type="button"
+                  onClick={() => handleToggleTag(tag)}
+                  className={`px-4 py-2 rounded-full text-sm font-medium border transition-all cursor-pointer ${selectedTags.includes(tag) ? 'bg-iris-purple border-iris-purple text-white' : 'bg-zinc-900 border-white/10 text-gray-400 hover:text-white hover:border-white/30'}`}
+                >
+                  {tag}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Media & Uploads */}
+        <div className="space-y-6 p-6 bg-zinc-900/50 rounded-xl border border-white/5">
+          <h3 className="text-white text-sm font-semibold uppercase tracking-wider mb-4">Media & Attachments</h3>
+          
+          <div>
+            <label className='text-gray-400 text-xs uppercase tracking-wider block mb-1.5'>Cover Image</label>
+            <div className='flex items-start gap-4'>
+              <div className='flex-grow'>
+                <input
+                  type='text'
+                  value={form.image}
+                  onChange={(e) => {
+                    setForm((p) => ({ ...p, image: e.target.value }));
+                    setImagePreview(e.target.value);
+                  }}
+                  className={inputClass}
+                  placeholder='Image URL or upload below'
+                />
+                <input ref={fileRef} type='file' accept='image/*' onChange={handleImageUpload} className='hidden' />
+                <button
+                  type='button'
+                  onClick={() => fileRef.current?.click()}
+                  disabled={uploading}
+                  className='mt-3 flex items-center gap-2 text-sm text-iris-purple hover:text-white border border-iris-purple/30 hover:border-iris-purple px-4 py-2 rounded-lg cursor-pointer transition-all disabled:opacity-50'>
+                  <Upload className='w-4 h-4' /> {uploading ? "Uploading..." : "Upload Image"}
+                </button>
+              </div>
+              {imagePreview && (
+                <img src={imagePreview} alt='Preview' referrerPolicy='no-referrer' className='w-24 h-16 rounded-lg object-cover border border-white/10 shrink-0' />
+              )}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className='text-gray-400 text-xs uppercase tracking-wider block mb-1.5'>Image Resolution</label>
+              <select value={form.image_resolution} onChange={e => setForm(p => ({...p, image_resolution: e.target.value}))} className={`${inputClass} cursor-pointer`}>
+                <option value="Original">Original</option>
+                <option value="4K (3840x2160)">4K (3840x2160)</option>
+                <option value="1080p (1920x1080)">1080p (1920x1080)</option>
+                <option value="720p (1280x720)">720p (1280x720)</option>
+              </select>
+            </div>
+            <div>
+              <label className='text-gray-400 text-xs uppercase tracking-wider block mb-1.5'>Image Orientation</label>
+              <select value={form.image_orientation} onChange={e => setForm(p => ({...p, image_orientation: e.target.value}))} className={`${inputClass} cursor-pointer`}>
+                <option value="Landscape">Landscape</option>
+                <option value="Portrait">Portrait</option>
+                <option value="Square">Square</option>
+              </select>
+            </div>
+          </div>
+
+          <div className="pt-4 border-t border-white/5">
+            <label className='text-gray-400 text-xs uppercase tracking-wider block mb-1.5'>Upload Document (PDF/PPT)</label>
+            <div className='flex items-center gap-4'>
+              <div className='flex-grow'>
+                <input
+                  type='text'
+                  value={form.newsletter_file}
+                  onChange={(e) => setForm((p) => ({ ...p, newsletter_file: e.target.value }))}
+                  className={inputClass}
+                  placeholder='Document URL or upload file'
+                />
+              </div>
+              <input ref={docRef} type='file' accept='.pdf,.ppt,.pptx' onChange={handleDocUpload} className='hidden' />
+              <button
+                type='button'
+                onClick={() => docRef.current?.click()}
+                disabled={uploadingDoc}
+                className='flex items-center gap-2 bg-zinc-800 hover:bg-zinc-700 text-white px-4 py-3 rounded-lg text-sm border border-white/10 transition-colors disabled:opacity-50 whitespace-nowrap shrink-0'>
+                <Upload className='w-4 h-4' /> {uploadingDoc ? "..." : "Upload File"}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Stats & Meta */}
+        <div className='grid grid-cols-1 sm:grid-cols-3 gap-4'>
+          <div>
+            <label className='text-gray-400 text-xs uppercase tracking-wider block mb-1.5'>Date</label>
+            <input
+              type='date'
+              value={toInputDate(form.date)}
+              onChange={(e) => setForm((p) => ({ ...p, date: formatDate(e.target.value) }))}
+              className={`${inputClass} cursor-pointer`}
+            />
+          </div>
+          <div>
+            <label className='text-gray-400 text-xs uppercase tracking-wider block mb-1.5'>Mock Likes</label>
+            <input type='text' value={form.likes} onChange={(e) => setForm((p) => ({ ...p, likes: e.target.value }))} className={inputClass} placeholder='e.g. 1.2k' />
+          </div>
+          <div>
+            <label className='text-gray-400 text-xs uppercase tracking-wider block mb-1.5'>Mock Views</label>
+            <input type='text' value={form.views} onChange={(e) => setForm((p) => ({ ...p, views: e.target.value }))} className={inputClass} placeholder='e.g. 50k' />
+          </div>
+        </div>
+
+        <div>
+          <label className='text-gray-400 text-xs uppercase tracking-wider block mb-1.5'>Excerpt</label>
+          <textarea
+            value={form.excerpt}
+            onChange={(e) => setForm((p) => ({ ...p, excerpt: e.target.value }))}
+            rows={2}
+            className={`${inputClass} resize-y`}
+            placeholder='Short summary shown in cards'
+          />
+        </div>
+
+        <div>
+          <label className='text-gray-400 text-xs uppercase tracking-wider block mb-1.5'>Content</label>
+          <textarea
+            value={form.content}
+            onChange={(e) => setForm((p) => ({ ...p, content: e.target.value }))}
+            rows={8}
+            className={`${inputClass} resize-y font-mono text-xs leading-relaxed`}
+            placeholder='Content of the newsletter...'
+          />
+        </div>
+
+        <div className='flex items-center gap-3 pt-4 border-t border-white/10'>
+          <button
+            type='submit'
+            disabled={saving}
+            className='bg-iris-purple hover:bg-iris-purple/80 disabled:opacity-50 text-white px-8 py-3 rounded-lg text-sm font-semibold cursor-pointer transition-all shadow-[0_4px_14px_rgba(144,97,249,0.4)]'>
+            {saving ? "Saving..." : initial ? "Update Newsletter" : "Publish Newsletter"}
+          </button>
+          <button
+            type='button'
+            onClick={onCancel}
+            className='text-gray-400 hover:text-white px-6 py-3 text-sm cursor-pointer transition-colors'>
+            Cancel
+          </button>
+        </div>
+      </form>
     </div>
   );
 }

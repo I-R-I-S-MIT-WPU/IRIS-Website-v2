@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { Menu, X, ChevronRight } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 
@@ -10,7 +10,34 @@ interface NavbarProps {
 
 export default function Navbar({ onScrollToSection, onOpenProjects }: NavbarProps) {
   const navigate = useNavigate();
+  const location = useLocation();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isVisible, setIsVisible] = useState(true);
+
+  // Check if we are on a newsletter page
+  const isNewsletterPage = location.pathname.startsWith('/newsletter');
+
+  useEffect(() => {
+    if (!isNewsletterPage) {
+      setIsVisible(true);
+      return;
+    }
+
+    const handleScroll = () => {
+      const currentScrollY = window.scrollY;
+      
+      if (currentScrollY > 50) {
+        setIsVisible(false);
+      } else if (currentScrollY <= 10) {
+        setIsVisible(true);
+      }
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    handleScroll(); // Initial check
+
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, [isNewsletterPage]);
 
   const navItems = [
     { label: 'Research', path: '/research' },
@@ -28,7 +55,9 @@ export default function Navbar({ onScrollToSection, onOpenProjects }: NavbarProp
     <>
       <header
         id="navbar-header"
-        className="fixed left-0 right-0 z-50 px-4 sm:px-6 md:px-10 lg:px-14 pointer-events-none top-4"
+        className={`fixed left-0 right-0 z-50 px-4 sm:px-6 md:px-10 lg:px-14 pointer-events-none top-4 transition-transform duration-500 ease-in-out ${
+          isVisible ? 'translate-y-0' : '-translate-y-[150%]'
+        }`}
       >
         <div className="w-full max-w-5xl mx-auto bg-white/95 backdrop-blur-md rounded-2xl flex items-center justify-between pointer-events-auto px-5 py-3 shadow-[0_12px_35px_rgba(0,0,0,0.15)] border border-white/40">
 

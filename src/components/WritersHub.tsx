@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { ArrowRight } from 'lucide-react';
 import { getBlogs } from '../lib/db';
+import ScrollableTabs from './ui/ScrollableTabs';
 
 interface Blog {
   id: string;
@@ -44,8 +45,11 @@ const HARDCODED_BLOGS: Blog[] = [
     },
   ];
 
+const WRITERS_TABS = ['All', 'Avionics', 'AI/ML', 'Robotics', 'Hardware', 'Software', 'Design', 'Strategy'];
+
 export default function WritersHub() {
   const [blogs, setBlogs] = useState<Blog[]>(HARDCODED_BLOGS);
+  const [activeTab, setActiveTab] = useState('All');
 
   useEffect(() => {
     getBlogs(true).then((data: any[]) => {
@@ -62,6 +66,10 @@ export default function WritersHub() {
       }
     }).catch(() => {});
   }, []);
+
+  const displayBlogs = activeTab === 'All' 
+    ? blogs 
+    : blogs.filter(blog => blog.tag === activeTab);
 
   return (
     <section id="writers-hub" className="relative py-28 px-4 sm:px-8 md:px-12 lg:px-20 bg-black overflow-hidden">
@@ -87,7 +95,7 @@ export default function WritersHub() {
 
         {/* Grid of consistent cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {blogs.map((blog, idx) => (
+          {displayBlogs.map((blog, idx) => (
             <motion.div
               key={blog.id}
               initial={{ opacity: 0, y: 20 }}
@@ -100,7 +108,7 @@ export default function WritersHub() {
                 className="bg-zinc-900 border border-white/5 rounded-3xl overflow-hidden flex flex-col group hover:border-iris-purple/20 transition-all block h-full"
               >
               {/* Image */}
-              <div className="h-44 overflow-hidden">
+              <div className="h-[196px] overflow-hidden">
                 <img
                   src={blog.image}
                   alt={blog.title}

@@ -4,6 +4,7 @@ import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import AboutUs from './components/AboutUs';
 import WritersHub from './components/WritersHub';
+import NewsletterCard from './components/NewsletterCard';
 import Projects from './components/Projects';
 import Events from './components/Events';
 import JoinUs from './components/JoinUs';
@@ -19,6 +20,8 @@ import Login from './components/Login';
 import Dashboard from './components/Dashboard';
 import NotFound from './components/NotFound';
 import Footer from './components/Footer';
+import NewsletterPage from './components/NewsletterPage';
+import NewsletterDetail from './components/NewsletterDetail';
 import { Project, INITIAL_PROJECTS } from './types';
 import { motion, AnimatePresence } from 'motion/react';
 import { X, ShieldCheck, Database, Drone, Cpu, ArrowUpRight } from 'lucide-react';
@@ -52,6 +55,7 @@ function HomePage() {
       <Hero onJoinClick={() => handleScrollToSection('join-us-section')} />
       <AboutUs />
       <WritersHub />
+      <NewsletterCard />
       <Projects />
       <Events />
       <JoinUs />
@@ -305,6 +309,8 @@ export default function App() {
           <Route path="/recruitment" element={<RecruitmentPage />} />
           <Route path="/blog" element={<BlogListPage />} />
           <Route path="/blog/:id" element={<BlogDetailPage />} />
+          <Route path="/newsletter" element={<PageWrapper><NewsletterPage /></PageWrapper>} />
+          <Route path="/newsletter/:id" element={<PageWrapper><NewsletterDetail /></PageWrapper>} />
           <Route path="/about" element={<PageWrapper><AboutPage /></PageWrapper>} />
           <Route path="/projects" element={<PageWrapper><ProjectsPage /></PageWrapper>} />
           <Route path="/projects/:id" element={<PageWrapper><ProjectDetail /></PageWrapper>} />

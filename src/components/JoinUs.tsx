@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { Bell, FileText, CheckCircle2, X, Mail, Send, Award, Compass } from 'lucide-react';
 
@@ -82,20 +83,22 @@ export default function JoinUs() {
               Connect with us & bring your ideas to the club
             </p>
             <div className="flex gap-3">
-              <button
+              <a
                 id="subscribe-cta-btn"
-                onClick={() => { setIsSubscribing(true); setIsApplying(false); }}
+                href="https://mail.google.com/mail/?view=cm&fs=1&to=iris.mitwpu.official@gmail.com"
+                target="_blank"
+                rel="noopener noreferrer"
                 className="flex items-center gap-1.5 bg-transparent hover:bg-white/50 text-black border-2 border-zinc-900 px-6 py-2 rounded-xl text-sm font-medium transition-all cursor-pointer"
               >
                 Contact Us <span>›</span>
-              </button>
-              <button
+              </a>
+              <Link
                 id="apply-cta-btn"
-                onClick={() => { setIsApplying(true); setIsSubscribing(false); }}
+                to="/recruitment"
                 className="flex items-center gap-1.5 bg-zinc-950 hover:bg-zinc-800 text-white px-6 py-2 rounded-xl text-sm font-medium transition-all cursor-pointer"
               >
                 Join Us Now <span>›</span>
-              </button>
+              </Link>
             </div>
           </div>
         </motion.div>

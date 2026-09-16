@@ -50,6 +50,78 @@ export async function deleteBlog(id: string) {
   if (error) throw error;
 }
 
+// ─── NEWSLETTERS ─────────────────────────────────────────
+
+export async function getNewsletters(visibleOnly = false) {
+  let q = supabase
+    .from("newsletters")
+    .select("*")
+    .order("pinned", { ascending: false })
+    .order("created_at", { ascending: false });
+  if (visibleOnly) q = q.eq("visible", true);
+  const { data, error } = await q;
+  if (error) throw error;
+  return data;
+}
+
+export async function getNewsletterById(id: string) {
+  const { data, error } = await supabase
+    .from("newsletters")
+    .select("*")
+    .eq("id", id)
+    .single();
+  if (error) throw error;
+  return data;
+}
+
+export async function createNewsletter(newsletter: Record<string, any>) {
+  const { data, error } = await supabase
+    .from("newsletters")
+    .insert(newsletter)
+    .select()
+    .single();
+  if (error) throw error;
+  return data;
+}
+
+export async function updateNewsletter(id: string, updates: Record<string, any>) {
+  const { data, error } = await supabase
+    .from("newsletters")
+    .update(updates)
+    .eq("id", id)
+    .select()
+    .single();
+  if (error) throw error;
+  return data;
+}
+
+export async function deleteNewsletter(id: string) {
+  const { error } = await supabase.from("newsletters").delete().eq("id", id);
+  if (error) throw error;
+}
+
+// ─── NEWSLETTER COMMENTS ─────────────────────────────────
+
+export async function getNewsletterComments(newsletterId: string) {
+  const { data, error } = await supabase
+    .from("newsletter_comments")
+    .select("*")
+    .eq("newsletter_id", newsletterId)
+    .order("created_at", { ascending: true });
+  if (error) throw error;
+  return data;
+}
+
+export async function createNewsletterComment(comment: { newsletter_id: string; author_name: string; content: string }) {
+  const { data, error } = await supabase
+    .from("newsletter_comments")
+    .insert(comment)
+    .select()
+    .single();
+  if (error) throw error;
+  return data;
+}
+
 // ─── EVENTS ──────────────────────────────────────────────
 
 export async function getEvents(visibleOnly = false) {

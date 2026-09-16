@@ -4,14 +4,18 @@ import { motion } from 'motion/react';
 import { ShieldCheck, Database, Drone, Cpu, ChevronRight } from 'lucide-react';
 import { Project, INITIAL_PROJECTS } from '../types';
 import { getProjects } from '../lib/db';
+import ScrollableTabs from './ui/ScrollableTabs';
 
 interface ProjectsProps {
   isOpenDirectly?: boolean;
   onCloseDirectly?: () => void;
 }
 
+const PROJECTS_TABS = ['All', 'Hardware', 'Autonomous Systems', 'Backend', 'Core System', 'Web', 'Mobile', 'AI'];
+
 export default function Projects({ isOpenDirectly = false, onCloseDirectly }: ProjectsProps) {
   const [projects, setProjects] = useState<Project[]>(INITIAL_PROJECTS);
+  const [activeTab, setActiveTab] = useState('All');
 
   useEffect(() => {
     getProjects(true).then((data: any[]) => {
@@ -31,6 +35,10 @@ export default function Projects({ isOpenDirectly = false, onCloseDirectly }: Pr
       }
     }).catch(() => {});
   }, []);
+
+  const displayProjects = activeTab === 'All' 
+    ? projects 
+    : projects.filter(p => p.category.toLowerCase().includes(activeTab.toLowerCase()) || p.title.toLowerCase().includes(activeTab.toLowerCase()));
 
   return (
     <section id="projects" className="relative py-28 px-4 sm:px-8 md:px-12 lg:px-20 bg-black overflow-hidden">
@@ -56,7 +64,7 @@ export default function Projects({ isOpenDirectly = false, onCloseDirectly }: Pr
 
         {/* Project Cards */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {projects.map((project, idx) => (
+          {displayProjects.map((project, idx) => (
             <motion.div
               key={project.id}
               initial={{ opacity: 0, y: 20 }}
