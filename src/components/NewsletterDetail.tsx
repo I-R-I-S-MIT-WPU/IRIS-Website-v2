@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'motion/react';
-import { ChevronLeft, ChevronRight, Play, Share, Bookmark, MessageSquare, Gift, Check, X, Send, Plus } from 'lucide-react';
-import { getNewsletterById, getNewsletterComments, createNewsletterComment } from '../lib/db';
+import { ChevronLeft, ChevronRight, Play, Share, Bookmark, MessageSquare, Gift, Check, X, Send, Plus, Mail } from 'lucide-react';
+import { getNewsletterById, getNewsletterComments, createNewsletterComment, createSubscriber } from '../lib/db';
 import { pdfjs, Document, Page } from 'react-pdf';
 import HTMLFlipBook from 'react-pageflip';
 import 'react-pdf/dist/Page/AnnotationLayer.css';
@@ -36,6 +36,7 @@ export default function NewsletterDetail() {
   const [numPages, setNumPages] = useState<number>();
   const [pdfAspectRatio, setPdfAspectRatio] = useState<number>(1.414); // Default to A4
   const [pdfPageIndex, setPdfPageIndex] = useState(0);
+  const flipBookRef = React.useRef<any>(null);
 
   // Interactive features state
   const [isBookmarked, setIsBookmarked] = useState(false);
@@ -46,6 +47,28 @@ export default function NewsletterDetail() {
   const [newCommentName, setNewCommentName] = useState("");
   const [submittingComment, setSubmittingComment] = useState(false);
   const [showAddCommentForm, setShowAddCommentForm] = useState(false);
+
+  // Mailing List state
+  const [subscribeEmail, setSubscribeEmail] = useState('');
+  const [subscribing, setSubscribing] = useState(false);
+  const [subscribeSuccess, setSubscribeSuccess] = useState(false);
+
+  const handleSubscribe = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!subscribeEmail) return;
+    setSubscribing(true);
+    try {
+      await createSubscriber(subscribeEmail);
+      setSubscribeSuccess(true);
+      setSubscribeEmail('');
+      setTimeout(() => setSubscribeSuccess(false), 5000);
+    } catch (err) {
+      console.error(err);
+      alert("Failed to subscribe.");
+    } finally {
+      setSubscribing(false);
+    }
+  };
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -160,12 +183,12 @@ export default function NewsletterDetail() {
   const screenWidth = typeof window !== 'undefined' ? window.innerWidth : 1200;
   const screenHeight = typeof window !== 'undefined' ? window.innerHeight : 800;
   
-  // Decrease PDF size to fit 75% of screen height (max 800px) so it doesn't overflow
-  let pageHeight = Math.min(screenHeight * 0.75, 800);
+  // Decrease PDF size to fit 68% of screen height (max 730px) so it's a bit smaller inside its stretched container
+  let pageHeight = Math.min(screenHeight * 0.68, 730);
   let pageWidth = pageHeight / pdfAspectRatio;
 
-  // On desktop, if two 600px-tall pages side-by-side exceed screen width, scale down to fit screen
-  if (screenWidth > 768 && pageWidth * 2 > screenWidth - 64) {
+  // On tablets, if two pages side-by-side exceed screen width, scale down to fit screen
+  if (screenWidth >= 768 && screenWidth < 1024 && pageWidth * 2 > screenWidth - 64) {
     pageWidth = (screenWidth - 64) / 2;
     pageHeight = pageWidth * pdfAspectRatio;
   }
@@ -371,9 +394,9 @@ export default function NewsletterDetail() {
           className="flex flex-col items-center w-full max-w-[100%] mx-auto"
         >
           {newsletter.newsletter_file ? (
-            <div className="flex flex-col lg:flex-row items-start justify-center gap-10 pb-12 w-full px-4 lg:px-12 relative z-10">
+            <div className="flex flex-col lg:flex-row items-stretch justify-center gap-10 pb-12 w-full px-4 lg:px-12 relative z-10">
               {/* Left Side: PDF Viewer */}
-              <div className="w-full lg:w-auto flex flex-col items-center overflow-hidden rounded-xl shrink-0 mx-auto lg:mx-0">
+              <div className="w-full flex-grow flex flex-col items-center justify-center overflow-hidden rounded-xl shrink-0 mx-auto relative group">
                 <Document
                   file={newsletter.newsletter_file}
                   onLoadSuccess={onDocumentLoadSuccess}
@@ -385,8 +408,9 @@ export default function NewsletterDetail() {
                   }
                   error={<div className="py-20 text-red-400">Failed to load the document. Ensure it is a valid PDF.</div>}
                 >
-                  <div className="shadow-2xl rounded-[5px] overflow-hidden flex justify-center shrink-0 mx-auto lg:mx-0" style={{ width: 'fit-content' }}>
+                  <div className="shadow-2xl rounded-[5px] overflow-hidden flex items-center justify-center shrink-0 mx-auto relative" style={{ width: (pageWidth * 2 + 50) + 'px', height: pageHeight + 'px' }}>
                     <FlipBook
+                      ref={flipBookRef}
                       width={pageWidth}
                       height={pageHeight}
                       size="fixed"
@@ -410,10 +434,60 @@ export default function NewsletterDetail() {
                     </FlipBook>
                   </div>
                 </Document>
+
+                <button 
+                  onClick={() => flipBookRef.current?.pageFlip()?.flipPrev()}
+                  className="absolute left-4 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-black/50 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity z-20 hover:bg-black/80 shadow-lg cursor-pointer backdrop-blur-sm border border-white/10"
+                >
+                  <ChevronLeft className="w-7 h-7 ml-[-2px]" />
+                </button>
+                
+                <button 
+                  onClick={() => flipBookRef.current?.pageFlip()?.flipNext()}
+                  className="absolute right-4 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-black/50 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity z-20 hover:bg-black/80 shadow-lg cursor-pointer backdrop-blur-sm border border-white/10"
+                >
+                  <ChevronRight className="w-7 h-7 mr-[-2px]" />
+                </button>
               </div>
 
-              {/* Right Side: Comments Section */}
-              <div className="w-full max-w-xs bg-zinc-900/40 border border-white/5 rounded-2xl p-4 flex flex-col gap-4 mx-auto lg:mx-0 h-[500px] shrink-0">
+              {/* Right Side: Sidebar */}
+              <div className="w-full max-w-xs flex flex-col gap-6 shrink-0 mx-auto lg:mx-0">
+                {/* Mailing List Banner */}
+                <div className="bg-zinc-900/40 border border-white/5 rounded-2xl p-4 text-center flex flex-col items-center">
+                  <Mail className="w-5 h-5 text-iris-purple mb-2" />
+                  <h3 className="font-bold text-white text-sm mb-1 font-funnel">Enter the newsletter era</h3>
+                  <p className="text-gray-400 text-[11px] mb-3 leading-relaxed">
+                    Get latest updates to our newsletter's
+                  </p>
+                  
+                  {subscribeSuccess ? (
+                    <div className="w-full flex items-center justify-center gap-2 bg-iris-purple border border-iris-purple/30 text-white px-3 py-2.5 rounded-xl transition-all">
+                      <Check className="w-3.5 h-3.5" />
+                      <span className="text-xs font-medium">Subscribed</span>
+                    </div>
+                  ) : (
+                    <form onSubmit={handleSubscribe} className="w-full flex flex-col gap-2">
+                      <input
+                        type="email"
+                        required
+                        placeholder="Enter email address"
+                        value={subscribeEmail}
+                        onChange={(e) => setSubscribeEmail(e.target.value)}
+                        className="w-full bg-black/50 border border-white/10 focus:border-iris-purple/50 rounded-xl px-3 py-2.5 text-white text-xs outline-none transition-colors"
+                      />
+                      <button
+                        type="submit"
+                        disabled={subscribing || !subscribeEmail.trim()}
+                        className="w-full bg-white hover:bg-gray-200 text-black px-4 py-2.5 rounded-xl font-bold text-xs transition-colors disabled:opacity-50"
+                      >
+                        {subscribing ? 'Joining...' : 'Join'}
+                      </button>
+                    </form>
+                  )}
+                </div>
+
+                {/* Comments Section */}
+                <div className="bg-zinc-900/40 border border-white/5 rounded-2xl p-4 flex flex-col gap-4 h-[500px]">
                 <div className="flex items-center justify-between border-b border-white/10 pb-3">
                   <div className="flex items-center gap-3">
                     <MessageSquare className="w-5 h-5 text-iris-purple" /> 
@@ -483,6 +557,7 @@ export default function NewsletterDetail() {
                 )}
               </div>
             </div>
+          </div>
           ) : (
             <div className="max-w-full mx-auto prose prose-invert prose-lg w-full font-serif text-gray-300 leading-relaxed">
               {/* Fallback to normal text content if no file is uploaded */}

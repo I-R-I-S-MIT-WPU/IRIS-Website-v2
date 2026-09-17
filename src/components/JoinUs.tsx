@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'motion/react';
-import { Bell, FileText, CheckCircle2, X, Mail, Send, Award, Compass } from 'lucide-react';
+import { Bell, FileText, CheckCircle2, X, Mail, Send, Award, Compass, Check } from 'lucide-react';
+import { createSubscriber } from '../lib/db';
 
 export default function JoinUs() {
   const [isSubscribing, setIsSubscribing] = useState(false);
@@ -31,16 +32,21 @@ export default function JoinUs() {
     });
   };
 
-  const handleSubscribeSubmit = (e: React.FormEvent) => {
+  const handleSubscribeSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!subscribeEmail) return;
     setIsSubmitting(true);
     
-    setTimeout(() => {
+    try {
+      await createSubscriber(subscribeEmail);
       setShowSuccessMessage(`Email ${subscribeEmail} has been added to our research dispatch log!`);
       setSubscribeEmail('');
+    } catch (err) {
+      console.error(err);
+      alert("Failed to subscribe. You may already be registered.");
+    } finally {
       setIsSubmitting(false);
-    }, 1000);
+    }
   };
 
   const handleApplySubmit = (e: React.FormEvent) => {
@@ -133,8 +139,8 @@ export default function JoinUs() {
               {showSuccessMessage ? (
                 /* Success Notification screen */
                 <div className="text-center font-sans py-4">
-                  <div className="w-12 h-12 rounded-full bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center mx-auto mb-4">
-                    <CheckCircle2 className="w-6 h-6 text-emerald-400 animate-pulse" />
+                  <div className="w-12 h-12 rounded-full bg-iris-purple/15 border border-iris-purple/30 flex items-center justify-center mx-auto mb-4">
+                    <CheckCircle2 className="w-6 h-6 text-iris-purple animate-pulse" />
                   </div>
                   <h4 className="font-display font-bold text-lg text-white mb-2 uppercase">Core Log Updated</h4>
                   <p className="text-xs text-gray-400 leading-relaxed mb-6">{showSuccessMessage}</p>
@@ -174,7 +180,7 @@ export default function JoinUs() {
                       disabled={isSubmitting}
                       className="w-full flex items-center justify-center gap-2 bg-iris-purple hover:bg-iris-purple/90 text-white font-semibold py-3 rounded-xl transition-all cursor-pointer disabled:opacity-50"
                     >
-                      {isSubmitting ? 'Registering...' : 'Subscribe To Logs'}
+                      {isSubmitting ? 'Joining...' : 'Join'}
                       <Send className="w-3.5 h-3.5" />
                     </button>
                   </form>

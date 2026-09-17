@@ -12,6 +12,8 @@ export default function NewsletterPage() {
   const [newsletters, setNewsletters] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
+
+
   useEffect(() => {
     getNewsletters(true).then((data) => {
       setNewsletters(data || []);

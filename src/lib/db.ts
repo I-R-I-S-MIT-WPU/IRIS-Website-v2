@@ -427,3 +427,13 @@ export async function deleteFile(bucket: string, path: string) {
   const { error } = await supabase.storage.from(bucket).remove([path]);
   if (error) throw error;
 }
+
+// ─── SUBSCRIBERS ─────────────────────────────────────────
+
+export async function createSubscriber(email: string) {
+  const { error } = await supabase
+    .from("subscribers")
+    .insert({ email });
+  if (error) throw error;
+  return true;
+}
