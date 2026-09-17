@@ -222,12 +222,12 @@ export default function NewsletterDetail() {
           className="w-full flex flex-col items-center mb-12"
         >
           {/* Top Tag */}
-          <div className="text-center mb-12 w-full max-w-xl border-b border-white/20 pb-8">
+          <div className="text-center mb-12 inline-flex flex-col items-center px-[2.5px] border-b border-white/35 pb-8">
             <div 
               className="text-white text-center mb-6" 
               style={{ 
                 fontFamily: '"Cloister Black", "Old English Text MT", "Engravers Old English BT", serif', 
-                fontSize: '48px', 
+                fontSize: '90px', 
                 fontWeight: 400,
                 fontStyle: 'normal',
                 fontVariant: 'normal',
@@ -239,12 +239,13 @@ export default function NewsletterDetail() {
                 textTransform: 'none',
                 textDecoration: 'none',
                 textAlign: 'center',
-                textIndent: '0px'
+                textIndent: '0px',
+                letterSpacing: '7px'
               }}
             >
               Iris  Times
             </div>
-            <hr className="border-t border-white/20 w-full mb-6" />
+            <hr className="border-t border-white/35 w-full mb-6" />
             <h4 
               className="text-gray-400 mb-2 mx-auto inline-block" 
               style={{
@@ -271,7 +272,7 @@ export default function NewsletterDetail() {
               className="text-white"
               style={{
                 fontFamily: '"Archivo Black", sans-serif',
-                fontSize: '24px',
+                fontSize: '50px',
                 fontWeight: 700,
                 fontStyle: 'normal',
                 fontVariant: 'normal',
@@ -283,7 +284,8 @@ export default function NewsletterDetail() {
                 textTransform: 'capitalize',
                 textDecoration: 'none',
                 textAlign: 'center',
-                textIndent: '0px'
+                textIndent: '0px',
+                letterSpacing: '20px'
               }}
             >
               {newsletter.title}
