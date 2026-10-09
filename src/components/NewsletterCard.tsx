@@ -51,9 +51,6 @@ export default function NewsletterCard() {
 
                 {/* Author Info */}
                 <div className="flex items-center gap-3 mb-6">
-                  <div className="w-10 h-10 rounded-full bg-zinc-800 border border-black/10 flex items-center justify-center text-sm font-bold text-white shrink-0">
-                    {newsletter.author ? newsletter.author.split(' ').map((n: string) => n[0]).join('') : 'A'}
-                  </div>
                   <div className="text-sm font-sans">
                     <span className="text-black font-medium">{newsletter.author || 'IRIS Author'}</span>
                     <span className="text-gray-400 mx-2">|</span>
@@ -73,7 +70,7 @@ export default function NewsletterCard() {
 
           {/* Right Image */}
           <div className="lg:w-[48%] w-full -ml-[60px]">
-            <div className="rounded-2xl overflow-hidden aspect-[16/9] border border-white/10 shadow-2xl">
+            <div className="rounded-2xl overflow-hidden aspect-[16/9] border border-white/10">
               <img 
                 src={newsletter.image || "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1000&q=80"} 
                 alt="Newsletter cover" 

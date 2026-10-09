@@ -118,7 +118,7 @@ export default function WritersHub() {
               </div>
 
               {/* Content */}
-              <div className="p-6 flex flex-col flex-grow justify-between">
+              <div className="p-6 pb-10 flex flex-col flex-grow justify-between min-h-[250px]">
                 <div>
                   <span className="text-[11px] font-semibold text-iris-purple uppercase tracking-widest font-sans">{blog.tag}</span>
                   <h3 className="font-sans font-semibold text-white text-lg mt-2 mb-3 leading-tight group-hover:text-iris-purple transition-colors">

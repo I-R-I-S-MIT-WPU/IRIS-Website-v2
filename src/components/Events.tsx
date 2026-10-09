@@ -20,6 +20,7 @@ export default function Events() {
           location: e.location,
           speaker: e.speaker,
           spotsLeft: e.spots_left,
+          registrationsOpen: e.registrations_open ?? true,
         })));
       }
     }).catch(() => {});
@@ -102,7 +103,6 @@ export default function Events() {
           viewport={{ once: true }}
           className="mb-14"
         >
-          <p className="text-iris-purple text-xs font-semibold uppercase tracking-widest mb-4 font-sans">Upcoming</p>
           <h2 className="font-funnel font-bold text-5xl sm:text-6xl md:text-7xl text-white tracking-tight">
             Events
           </h2>
@@ -136,17 +136,19 @@ export default function Events() {
 
               {/* Card */}
               <div
-                onClick={() => handleRegisterClick(event)}
-                className="group bg-white rounded-2xl p-7 sm:p-8 shadow-xl hover:shadow-2xl transition-all duration-300 cursor-pointer"
+                onClick={() => { if (event.registrationsOpen !== false) handleRegisterClick(event) }}
+                className={`group bg-white rounded-2xl p-7 sm:p-8 shadow-xl hover:shadow-2xl transition-all duration-300 ${event.registrationsOpen !== false ? 'cursor-pointer' : ''}`}
               >
                 {/* Header row */}
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
                   <h3 className="font-funnel font-bold text-2xl sm:text-3xl text-zinc-900 group-hover:text-iris-purple transition-colors leading-tight">
                     {event.title}
                   </h3>
-                  <span className="shrink-0 text-[11px] font-semibold text-iris-purple bg-iris-purple/10 border border-iris-purple/20 px-3 py-1 rounded-lg uppercase tracking-wide">
-                    {event.spotsLeft > 0 ? `${event.spotsLeft} spots left` : 'Fully Booked'}
-                  </span>
+                  {event.spotsLeft > 0 && (
+                    <span className="shrink-0 text-[11px] font-semibold text-iris-purple bg-iris-purple/10 border border-iris-purple/20 px-3 py-1 rounded-lg uppercase tracking-wide">
+                      {event.spotsLeft} spots
+                    </span>
+                  )}
                 </div>
 
                 {/* Description */}
@@ -170,13 +172,15 @@ export default function Events() {
                       <p className="text-zinc-900 text-sm font-sans">{event.location}</p>
                     </div>
                   </div>
-                  <div className="flex items-start gap-3">
-                    <Users className="w-4 h-4 text-iris-purple mt-0.5 shrink-0" />
-                    <div>
-                      <p className="text-[10px] text-zinc-400 uppercase tracking-wider font-semibold mb-0.5">Speaker</p>
-                      <p className="text-zinc-900 text-sm font-sans">{event.speaker}</p>
+                  {event.speaker && (
+                    <div className="flex items-start gap-3">
+                      <Users className="w-4 h-4 text-iris-purple mt-0.5 shrink-0" />
+                      <div>
+                        <p className="text-[10px] text-zinc-400 uppercase tracking-wider font-semibold mb-0.5">Speaker</p>
+                        <p className="text-zinc-900 text-sm font-sans">{event.speaker}</p>
+                      </div>
                     </div>
-                  </div>
+                  )}
                 </div>
 
                 {/* Footer */}
@@ -185,10 +189,16 @@ export default function Events() {
                     <Calendar className="w-4 h-4 text-zinc-400" />
                     <span className="text-zinc-500 text-xs font-sans">{event.date}</span>
                   </div>
-                  <button className="flex items-center gap-2 bg-zinc-900 hover:bg-iris-purple text-white px-5 py-2.5 rounded-xl text-sm font-medium transition-all">
-                    Register Now
-                    <ChevronRight className="w-4 h-4" />
-                  </button>
+                  {event.registrationsOpen !== false ? (
+                    <button className="flex items-center gap-2 bg-zinc-900 hover:bg-iris-purple text-white px-5 py-2.5 rounded-xl text-sm font-medium transition-all">
+                      Register Now
+                      <ChevronRight className="w-4 h-4" />
+                    </button>
+                  ) : (
+                    <span className="flex items-center gap-2 bg-zinc-100 text-zinc-400 px-5 py-2.5 rounded-xl text-sm font-medium border border-zinc-200">
+                      Closed
+                    </span>
+                  )}
                 </div>
               </div>
             </motion.div>

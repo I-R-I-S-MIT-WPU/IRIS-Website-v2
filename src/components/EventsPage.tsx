@@ -13,6 +13,8 @@ interface EventRow {
   location: string;
   speaker: string;
   spots_left: number;
+  registrations_open?: boolean;
+  registrationsOpen?: boolean;
 }
 
 export default function EventsPage() {
@@ -21,12 +23,12 @@ export default function EventsPage() {
   useEffect(() => {
     getEvents(true).then((data: EventRow[]) => {
       if (data?.length) {
-        setEvents(data as any);
+        setEvents(data.map(e => ({ ...e, registrationsOpen: e.registrations_open ?? true })));
       } else {
-        setEvents(INITIAL_EVENTS.map(e => ({ ...e, spots_left: e.spotsLeft })));
+        setEvents(INITIAL_EVENTS.map(e => ({ ...e, spots_left: e.spotsLeft, registrationsOpen: e.registrationsOpen ?? true })));
       }
     }).catch(() => {
-      setEvents(INITIAL_EVENTS.map(e => ({ ...e, spots_left: e.spotsLeft })));
+      setEvents(INITIAL_EVENTS.map(e => ({ ...e, spots_left: e.spotsLeft, registrationsOpen: e.registrationsOpen ?? true })));
     });
   }, []);
   const [registeringEvent, setRegisteringEvent] = useState<Event | null>(null);
@@ -79,9 +81,11 @@ export default function EventsPage() {
                   <h3 className="font-funnel font-bold text-2xl text-zinc-900 mb-1">{event.title}</h3>
                   <p className="text-zinc-600 text-sm leading-relaxed">{event.description}</p>
                 </div>
-                <span className="shrink-0 text-[11px] font-semibold text-iris-purple bg-iris-purple/10 border border-iris-purple/20 px-3 py-1 rounded-lg uppercase">
-                  {((event as any).spots_left ?? (event as any).spotsLeft) > 0 ? `${(event as any).spots_left ?? (event as any).spotsLeft} spots` : 'Full'}
-                </span>
+                {((event as any).spots_left ?? (event as any).spotsLeft) > 0 && (
+                  <span className="shrink-0 text-[11px] font-semibold text-iris-purple bg-iris-purple/10 border border-iris-purple/20 px-3 py-1 rounded-lg uppercase">
+                    {((event as any).spots_left ?? (event as any).spotsLeft)} spots
+                  </span>
+                )}
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 py-4 border-y border-zinc-100 mb-5">
@@ -93,10 +97,12 @@ export default function EventsPage() {
                   <MapPin className="w-4 h-4 text-iris-purple" />
                   <span>{event.location}</span>
                 </div>
-                <div className="flex items-center gap-2 text-sm text-zinc-600">
-                  <Users className="w-4 h-4 text-iris-purple" />
-                  <span>{event.speaker}</span>
-                </div>
+                {event.speaker && (
+                  <div className="flex items-center gap-2 text-sm text-zinc-600">
+                    <Users className="w-4 h-4 text-iris-purple" />
+                    <span>{event.speaker}</span>
+                  </div>
+                )}
               </div>
 
               <div className="flex items-center justify-between">
@@ -104,12 +110,18 @@ export default function EventsPage() {
                   <Clock className="w-3.5 h-3.5" />
                   <span>{event.time}</span>
                 </div>
-                <button
-                  onClick={() => { setRegisteringEvent(event); setTicket(null); }}
-                  className="flex items-center gap-2 bg-zinc-900 hover:bg-iris-purple text-white px-5 py-2.5 rounded-xl text-sm font-medium transition-all cursor-pointer"
-                >
-                  Register <ChevronRight className="w-4 h-4" />
-                </button>
+                {event.registrationsOpen !== false ? (
+                  <button
+                    onClick={() => { setRegisteringEvent(event); setTicket(null); }}
+                    className="flex items-center gap-2 bg-zinc-900 hover:bg-iris-purple text-white px-5 py-2.5 rounded-xl text-sm font-medium transition-all cursor-pointer"
+                  >
+                    Register <ChevronRight className="w-4 h-4" />
+                  </button>
+                ) : (
+                  <span className="flex items-center gap-2 bg-zinc-100 text-zinc-400 px-5 py-2.5 rounded-xl text-sm font-medium border border-zinc-200">
+                    Closed
+                  </span>
+                )}
               </div>
             </motion.div>
           ))}

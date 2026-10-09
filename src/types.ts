@@ -36,6 +36,7 @@ export interface Event {
   location: string;
   speaker: string;
   spotsLeft: number;
+  registrationsOpen?: boolean;
 }
 
 export const INITIAL_PROJECTS: Project[] = [
@@ -134,7 +135,8 @@ export const INITIAL_EVENTS: Event[] = [
     time: '10:00 AM - 4:00 PM IST',
     location: 'I.R.I.S. Main Lab & Virtual Stream',
     speaker: 'Dr. Evelyn Vance & Guest Researchers',
-    spotsLeft: 12
+    spotsLeft: 12,
+    registrationsOpen: true
   },
   {
     id: 'event-2',
@@ -144,7 +146,8 @@ export const INITIAL_EVENTS: Event[] = [
     time: '09:00 AM (Aug 08) - 06:00 PM (Aug 10) IST',
     location: 'Hardware Prototyping Bay',
     speaker: 'Alex Rivera, Lead Hardware Engineer',
-    spotsLeft: 4
+    spotsLeft: 4,
+    registrationsOpen: true
   },
   {
     id: 'event-3',
@@ -154,6 +157,7 @@ export const INITIAL_EVENTS: Event[] = [
     time: '1:00 PM - 7:00 PM IST',
     location: 'Auditorium C & Live stream',
     speaker: 'Siddharth Roy & Swarm Robotics Panel',
-    spotsLeft: 45
+    spotsLeft: 45,
+    registrationsOpen: true
   }
 ];

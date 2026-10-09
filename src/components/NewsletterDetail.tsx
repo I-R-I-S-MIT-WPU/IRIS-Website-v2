@@ -349,8 +349,6 @@ export default function NewsletterDetail() {
                   By {newsletter.author || 'IRIS Author'}
                 </div>
                 <div className="text-gray-400 text-sm font-sans flex items-center gap-2 mt-1">
-                  <span>I'm a contributor to IRIS.</span>
-                  <span className="text-gray-600">|</span>
                   <span>{newsletter.date || 'Recently'}</span>
                 </div>
               </div>
@@ -370,19 +368,7 @@ export default function NewsletterDetail() {
                 >
                   <Bookmark className="w-3.5 h-3.5" fill={isBookmarked ? "currentColor" : "none"} />
                 </button>
-                <button 
-                  onClick={() => {
-                    // Smooth scroll to comments on mobile, or focus input on desktop
-                    const commentInput = document.querySelector('input[placeholder="Your Name"]') as HTMLInputElement;
-                    if (commentInput) {
-                      commentInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                      setTimeout(() => commentInput.focus(), 500);
-                    }
-                  }} 
-                  className="w-8 h-8 rounded-full border border-white/30 flex items-center justify-center text-gray-300 hover:text-white hover:border-white transition-colors"
-                >
-                  <MessageSquare className="w-3.5 h-3.5" />
-                </button>
+
               </div>
             </div>
           </div>

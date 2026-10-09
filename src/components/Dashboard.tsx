@@ -20,6 +20,7 @@ import {
   Search,
   Download,
   FileSpreadsheet,
+  Ticket,
 } from "lucide-react";
 import * as db from "../lib/db";
 import * as XLSX from "xlsx";
@@ -660,11 +661,20 @@ function EventsTab() {
                   {row.title}
                 </p>
                 <p className='text-gray-500 text-xs'>
-                  {row.date} &middot; {row.location} &middot; {row.spots_left}{" "}
-                  spots left
+                  {row.date} &middot; {row.location}
+                  {row.spots_left > 0 ? ` · ${row.spots_left} spots` : ""}
                 </p>
               </div>
               <div className='flex items-center gap-1 shrink-0'>
+                <button
+                  onClick={async () => {
+                    await db.updateEvent(row.id, { registrations_open: !(row.registrations_open ?? true) });
+                    load();
+                  }}
+                  className={`p-2 cursor-pointer ${(row.registrations_open ?? true) ? "text-iris-purple hover:text-iris-purple/80" : "text-gray-600 hover:text-iris-purple"}`}
+                  title={(row.registrations_open ?? true) ? "Registrations Open" : "Registrations Closed"}>
+                  <Ticket className={`w-4 h-4 ${(row.registrations_open ?? true) ? "" : "opacity-50 line-through"}`} />
+                </button>
                 <button
                   onClick={async () => {
                     await db.updateEvent(row.id, { visible: !row.visible });
@@ -714,6 +724,7 @@ function EventEditor({
     location: initial?.location || "",
     speaker: initial?.speaker || "",
     spots_left: initial?.spots_left?.toString() || "50",
+    registrations_open: initial?.registrations_open ?? true,
   });
   const [saving, setSaving] = useState(false);
 
@@ -842,6 +853,17 @@ function EventEditor({
             }
             className={inputClass}
           />
+        </div>
+        <div>
+          <label className='flex items-center gap-2 cursor-pointer'>
+            <input
+              type='checkbox'
+              checked={form.registrations_open}
+              onChange={(e) => setForm((p) => ({ ...p, registrations_open: e.target.checked }))}
+              className='w-4 h-4 accent-iris-purple bg-zinc-900 border-white/10 rounded cursor-pointer'
+            />
+            <span className='text-gray-400 text-xs uppercase tracking-wider'>Registrations Open</span>
+          </label>
         </div>
         <div className='flex items-center gap-3 pt-2'>
           <button
