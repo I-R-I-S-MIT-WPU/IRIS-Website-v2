@@ -1,9 +1,13 @@
+"use client";
+
 import { useState, useEffect } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams } from 'next/navigation';
+import Link from 'next/link';
 import { motion, AnimatePresence } from 'motion/react';
 import { ArrowLeft, User, Cpu, X, ChevronLeft, ChevronRight } from 'lucide-react';
 import { INITIAL_PROJECTS } from '../types';
 import { supabase } from '../lib/supabase';
+import SiteImage from "./ui/SiteImage";
 
 interface ProjectRow {
   id: string;
@@ -61,7 +65,7 @@ export default function ProjectDetail() {
       <section className="min-h-screen bg-black flex items-center justify-center">
         <div className="text-center">
           <h1 className="font-funnel font-bold text-4xl text-white mb-3">Project not found</h1>
-          <Link to="/projects" className="text-iris-purple text-sm hover:underline">Back to projects</Link>
+          <Link href="/projects" className="text-iris-purple text-sm hover:underline">Back to projects</Link>
         </div>
       </section>
     );
@@ -73,11 +77,11 @@ export default function ProjectDetail() {
     <section className="relative min-h-screen bg-black overflow-hidden">
       {/* Hero */}
       <div className="relative w-full h-[350px] sm:h-[450px]">
-        <img src={project.image} alt={project.title} referrerPolicy="no-referrer" className="w-full h-full object-cover brightness-[0.4]" />
+        <SiteImage sizes="100vw" eager src={project.image} alt={project.title} className="w-full h-full object-cover brightness-[0.4]" />
         <div className="absolute inset-0 bg-gradient-to-t from-black via-black/60 to-transparent" />
         <div className="absolute bottom-0 left-0 right-0 p-6 sm:p-12 max-w-5xl mx-auto">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-            <Link to="/projects" className="inline-flex items-center gap-1.5 text-sm text-gray-400 hover:text-white transition-colors mb-6">
+            <Link href="/projects" className="inline-flex items-center gap-1.5 text-sm text-gray-400 hover:text-white transition-colors mb-6">
               <ArrowLeft className="w-4 h-4" /> All Projects
             </Link>
             <div className="flex items-center gap-3 mb-4">
@@ -155,7 +159,7 @@ export default function ProjectDetail() {
                     onClick={() => setLightboxIdx(idx)}
                     className="relative aspect-[4/3] rounded-xl overflow-hidden border border-white/5 hover:border-iris-purple/30 transition-all cursor-pointer group"
                   >
-                    <img src={img} alt="" referrerPolicy="no-referrer" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                    <SiteImage sizes="(min-width: 768px) 33vw, 50vw" src={img} alt="" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                   </button>
                 ))}
               </div>
@@ -170,11 +174,11 @@ export default function ProjectDetail() {
                 {members.map(m => (
                   <Link
                     key={m.id}
-                    to="/about"
+                    href="/about"
                     className="flex items-center gap-3 bg-zinc-900/80 border border-white/5 hover:border-iris-purple/30 rounded-xl px-4 py-3 transition-all"
                   >
                     {m.photo ? (
-                      <img src={m.photo} alt={m.name} referrerPolicy="no-referrer" className="w-9 h-9 rounded-full object-cover" />
+                      <SiteImage sizes="36px" src={m.photo} alt={m.name} className="w-9 h-9 rounded-full object-cover" />
                     ) : (
                       <div className="w-9 h-9 rounded-full bg-zinc-800 flex items-center justify-center text-xs font-bold text-white">
                         {m.name.split(' ').map(n => n[0]).join('').slice(0, 2)}
@@ -204,7 +208,7 @@ export default function ProjectDetail() {
 
           {/* Bottom nav */}
           <div className="pt-8 border-t border-white/10 pb-12">
-            <Link to="/projects" className="inline-flex items-center gap-2 text-sm text-iris-purple hover:text-white transition-colors">
+            <Link href="/projects" className="inline-flex items-center gap-2 text-sm text-iris-purple hover:text-white transition-colors">
               <ArrowLeft className="w-4 h-4" /> Back to all projects
             </Link>
           </div>
@@ -220,7 +224,7 @@ export default function ProjectDetail() {
               <button onClick={() => setLightboxIdx(null)} className="absolute -top-12 right-0 text-gray-400 hover:text-white cursor-pointer">
                 <X className="w-6 h-6" />
               </button>
-              <img src={gallery[lightboxIdx]} alt="" referrerPolicy="no-referrer" className="w-full max-h-[80vh] object-contain rounded-xl" />
+              <SiteImage sizes="100vw" eager src={gallery[lightboxIdx]} alt="" className="w-full max-h-[80vh] object-contain rounded-xl" />
               {gallery.length > 1 && (
                 <div className="absolute inset-y-0 left-0 right-0 flex items-center justify-between px-4 pointer-events-none">
                   <button

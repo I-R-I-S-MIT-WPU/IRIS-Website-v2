@@ -2,10 +2,15 @@ import { supabase } from "./supabase";
 
 // ─── BLOGS ───────────────────────────────────────────────
 
-export async function getBlogs(visibleOnly = false) {
+// Public lists (visibleOnly) leave out the post body; getBlogById loads it when a post is opened.
+export async function getBlogs(visibleOnly = false): Promise<any[] | null> {
   let q = supabase
     .from("blogs")
-    .select("*")
+    .select(
+      visibleOnly
+        ? "id, title, excerpt, author, tag, image, read_time, date, visible, pinned, created_at"
+        : "*",
+    )
     .order("pinned", { ascending: false })
     .order("created_at", { ascending: false });
   if (visibleOnly) q = q.eq("visible", true);
@@ -415,12 +420,39 @@ export async function deleteApplication(id: string) {
 export async function uploadFile(bucket: string, path: string, file: File) {
   const { data, error } = await supabase.storage
     .from(bucket)
-    .upload(path, file, { upsert: true });
+    .upload(path, file, { upsert: true, cacheControl: "31536000" });
   if (error) throw error;
   const { data: urlData } = supabase.storage
     .from(bucket)
     .getPublicUrl(data.path);
   return urlData.publicUrl;
+}
+
+const MAX_IMAGE_SIZE = 1920;
+
+// Shrinks a photo to MAX_IMAGE_SIZE and re-encodes it as WebP in the browser.
+// Returns the file unchanged if it is animated/vector, or if the browser can't write WebP (Safari).
+async function toWebp(file: File): Promise<File> {
+  if (file.type === "image/gif" || file.type === "image/svg+xml") return file;
+  const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
+  const scale = Math.min(1, MAX_IMAGE_SIZE / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(bitmap.width * scale);
+  canvas.height = Math.round(bitmap.height * scale);
+  canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close();
+  const blob = await new Promise<Blob | null>((resolve) =>
+    canvas.toBlob(resolve, "image/webp", 0.82),
+  );
+  if (blob?.type !== "image/webp") return file;
+  return new File([blob], file.name.replace(/\.[^.]+$/, "") + ".webp", {
+    type: "image/webp",
+  });
+}
+
+export async function uploadImage(folder: string, file: File) {
+  const image = await toWebp(file);
+  return uploadFile("images", `${folder}/${Date.now()}_${image.name}`, image);
 }
 
 export async function deleteFile(bucket: string, path: string) {

@@ -1,17 +1,14 @@
+"use client";
+
+import Image from "next/image";
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import Link from 'next/link';
 import { motion } from 'motion/react';
 import { X, Bell } from 'lucide-react';
 
-interface FooterProps {
-  onScrollToSection: (sectionId: string) => void;
-  onOpenProjects: () => void;
-}
-
-export default function Footer({ onScrollToSection, onOpenProjects }: FooterProps) {
+export default function Footer() {
   const currentYear = new Date().getFullYear();
   const [toastMessage, setToastMessage] = useState<string | null>(null);
-  const navigate = useNavigate();
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -19,7 +16,7 @@ export default function Footer({ onScrollToSection, onOpenProjects }: FooterProp
   };
 
   return (
-    <footer id="footer-section" className="bg-black pt-20 pb-8 px-6 lg:px-12 border-t border-transparent relative overflow-hidden text-left">
+    <footer id="footer-section" className="[overflow-anchor:none] bg-black pt-20 pb-8 px-6 lg:px-12 border-t border-transparent relative overflow-hidden text-left">
       {/* Animated radial purple glow */}
       <div className="absolute inset-0 z-0 pointer-events-none">
         <motion.div
@@ -55,7 +52,7 @@ export default function Footer({ onScrollToSection, onOpenProjects }: FooterProp
           {/* Left Block: Logo and Social */}
           <div className="md:col-span-3 space-y-8">
             <div className="flex items-center gap-2">
-              <img src="/logo.png" alt="IRIS Logo" className="w-16 h-16 object-contain" />
+              <Image width={64} height={64} src="/logo.png" alt="IRIS Logo" className="w-16 h-16 object-contain" />
             </div>
 
             <div className="space-y-3">
@@ -88,22 +85,22 @@ export default function Footer({ onScrollToSection, onOpenProjects }: FooterProp
               <h5 className="font-sans text-xs font-bold text-white uppercase tracking-wider">EXPLORE</h5>
               <ul className="space-y-2.5 text-sm font-sans text-gray-400">
                 <li>
-                  <Link to="/events" className="hover:text-iris-purple transition-colors">Events</Link>
+                  <Link href="/events" className="hover:text-iris-purple transition-colors">Events</Link>
                 </li>
                 <li>
-                  <Link to="/blog" className="hover:text-iris-purple transition-colors">Blogs</Link>
+                  <Link href="/blog" className="hover:text-iris-purple transition-colors">Blogs</Link>
                 </li>
                 <li>
-                  <Link to="/research" className="hover:text-iris-purple transition-colors">Research</Link>
+                  <Link href="/research" className="hover:text-iris-purple transition-colors">Research</Link>
                 </li>
                 <li>
-                  <Link to="/projects" className="hover:text-iris-purple transition-colors">Projects</Link>
+                  <Link href="/projects" className="hover:text-iris-purple transition-colors">Projects</Link>
                 </li>
                 <li>
-                  <Link to="/about" className="hover:text-iris-purple transition-colors">About Us</Link>
+                  <Link href="/about" className="hover:text-iris-purple transition-colors">About Us</Link>
                 </li>
                 <li>
-                  <Link to="/recruitment" className="hover:text-iris-purple transition-colors">Join Us</Link>
+                  <Link href="/recruitment" className="hover:text-iris-purple transition-colors">Join Us</Link>
                 </li>
               </ul>
             </div>
@@ -113,24 +110,24 @@ export default function Footer({ onScrollToSection, onOpenProjects }: FooterProp
               <h5 className="font-sans text-xs font-bold text-white uppercase tracking-wider">QUICK LINKS</h5>
               <ul className="space-y-2.5 text-sm font-sans text-gray-400">
                 <li>
-                  <button onClick={() => { navigate('/'); setTimeout(() => onScrollToSection('projects'), 100); }} className="hover:text-iris-purple transition-colors text-left">
+                  <Link href="/#projects" className="hover:text-iris-purple transition-colors text-left">
                     Our Projects
-                  </button>
+                  </Link>
                 </li>
                 <li>
-                  <button onClick={() => { navigate('/'); setTimeout(() => onScrollToSection('events'), 100); }} className="hover:text-iris-purple transition-colors text-left">
+                  <Link href="/#events" className="hover:text-iris-purple transition-colors text-left">
                     Upcoming Events
-                  </button>
+                  </Link>
                 </li>
                 <li>
-                  <button onClick={() => { navigate('/'); setTimeout(() => onScrollToSection('about-us'), 100); }} className="hover:text-iris-purple transition-colors text-left">
+                  <Link href="/#about-us" className="hover:text-iris-purple transition-colors text-left">
                     About IRIS
-                  </button>
+                  </Link>
                 </li>
                 <li>
-                  <button onClick={() => { navigate('/'); setTimeout(() => onScrollToSection('join-us-section'), 100); }} className="hover:text-iris-purple transition-colors text-left">
+                  <Link href="/#join-us-section" className="hover:text-iris-purple transition-colors text-left">
                     Contact
-                  </button>
+                  </Link>
                 </li>
               </ul>
             </div>

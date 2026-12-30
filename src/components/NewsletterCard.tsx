@@ -1,20 +1,11 @@
-import React, { useEffect, useState } from 'react';
+"use client";
+
 import { motion } from 'motion/react';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { ChevronRight } from 'lucide-react';
-import { getNewsletters } from '../lib/db';
+import SiteImage from "./ui/SiteImage";
 
-export default function NewsletterCard() {
-  const [newsletter, setNewsletter] = useState<any>(null);
-
-  useEffect(() => {
-    getNewsletters(true).then((data) => {
-      if (data && data.length > 0) {
-        setNewsletter(data[0]);
-      }
-    });
-  }, []);
-
+export default function NewsletterCard({ newsletter }: { newsletter: any }) {
   if (!newsletter) return null;
 
   return (
@@ -60,7 +51,7 @@ export default function NewsletterCard() {
               </div>
 
               <Link 
-                to={`/newsletter/${newsletter.id}`} 
+                href={`/newsletter/${newsletter.id}`} 
                 className="group flex items-center gap-2 bg-black hover:bg-zinc-900 border border-iris-purple text-white px-6 py-3 rounded-[7px] text-sm font-medium transition-all shadow-[0_4px_14px_rgba(144,97,249,0.15)] hover:shadow-[0_4px_20px_rgba(144,97,249,0.3)] mt-auto"
               >
                 Start Reading
@@ -71,7 +62,7 @@ export default function NewsletterCard() {
           {/* Right Image */}
           <div className="lg:w-[48%] w-full -ml-[60px]">
             <div className="rounded-2xl overflow-hidden aspect-[16/9] border border-white/10">
-              <img 
+              <SiteImage sizes="(min-width: 1024px) 48vw, 100vw" 
                 src={newsletter.image || "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1000&q=80"} 
                 alt="Newsletter cover" 
                 className="w-full h-full object-cover"

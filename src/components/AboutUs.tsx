@@ -1,7 +1,9 @@
+"use client";
+
 import React, { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { ChevronRight } from 'lucide-react';
-import { getGallery } from '../lib/db';
+import SiteImage from "./ui/SiteImage";
 
 const FALLBACK_GALLERY = [
   'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?q=80&w=800&auto=format&fit=crop',
@@ -11,17 +13,11 @@ const FALLBACK_GALLERY = [
   'https://images.unsplash.com/photo-1555949963-aa79dcee981c?q=80&w=800&auto=format&fit=crop',
 ];
 
-export default function AboutUs() {
-  const [galleryImages, setGalleryImages] = useState<string[]>(FALLBACK_GALLERY);
+export default function AboutUs({ gallery }: { gallery: any[] | null }) {
+  const [galleryImages] = useState<string[]>(() =>
+    gallery?.length ? gallery.map(g => g.image) : FALLBACK_GALLERY,
+  );
   const [currentImg, setCurrentImg] = useState(0);
-
-  useEffect(() => {
-    getGallery(true).then((data: any[]) => {
-      if (data?.length) {
-        setGalleryImages(data.map(g => g.image));
-      }
-    }).catch(() => {});
-  }, []);
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -85,11 +81,10 @@ export default function AboutUs() {
             {/* Right: gallery flush to edges */}
             <div className="relative lg:w-1/2 h-[280px] lg:h-auto min-h-[280px]">
               {galleryImages.map((src, i) => (
-                <img
+                <SiteImage sizes="(min-width: 1024px) 50vw, 100vw"
                   key={src}
                   src={src}
                   alt="IRIS gallery"
-                  referrerPolicy="no-referrer"
                   className="absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 ease-in-out"
                   style={{ opacity: i === currentImg ? 1 : 0 }}
                 />

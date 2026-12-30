@@ -1,5 +1,8 @@
+"use client";
+
 import React, { useEffect, useState } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams } from 'next/navigation';
+import Link from 'next/link';
 import { motion, AnimatePresence } from 'motion/react';
 import { ChevronLeft, ChevronRight, Play, Share, Bookmark, MessageSquare, Gift, Check, X, Send, Plus, Mail } from 'lucide-react';
 import { getNewsletterById, getNewsletterComments, createNewsletterComment, createSubscriber } from '../lib/db';
@@ -172,7 +175,7 @@ export default function NewsletterDetail() {
     return (
       <div className="min-h-screen bg-black flex flex-col items-center justify-center">
         <h1 className="text-white text-3xl font-bold mb-4">Newsletter Not Found</h1>
-        <Link to="/newsletter" className="text-iris-purple hover:text-white transition-colors">
+        <Link href="/newsletter" className="text-iris-purple hover:text-white transition-colors">
           Return to Newsletters
         </Link>
       </div>
@@ -208,7 +211,7 @@ export default function NewsletterDetail() {
 
       <div className="max-w-4xl mx-auto px-4 sm:px-8 pt-12 relative z-10">
         <Link 
-          to="/" 
+          href="/" 
           className="inline-flex items-center gap-2 text-gray-400 hover:text-white mb-8 transition-colors font-sans text-sm"
         >
           <ChevronLeft className="w-4 h-4" />

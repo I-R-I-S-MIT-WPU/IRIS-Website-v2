@@ -1,0 +1,226 @@
+[
+  {
+    "table": "gallery",
+    "id": "9df59d15-8ae4-4e21-ad07-3784a8f29a98",
+    "column": "image",
+    "old": "https://rkvbuqdjkilvqlywzjsi.supabase.co/storage/v1/object/public/images/gallery/1785487365947_3.jpeg",
+    "new": "https://rkvbuqdjkilvqlywzjsi.supabase.co/storage/v1/object/public/images/gallery/1785487365947_3.webp"
+  },
+  {
+    "table": "gallery",
+    "id": "a6aaf059-d3a5-4da7-8e88-4cad21c59d5d",
+    "column": "image",
+    "old": "https://rkvbuqdjkilvqlywzjsi.supabase.co/storage/v1/object/public/images/gallery/1785559044025_WhatsApp%20Image%202026-07-23%20at%2011.57.30%20AM.jpeg",
+    "new": "https://rkvbuqdjkilvqlywzjsi.supabase.co/storage/v1/object/public/images/gallery/1785559044025_WhatsApp%20Image%202026-07-23%20at%2011.57.30%20AM.webp"
+  },
+  {
+    "table": "gallery",
+    "id": "dd7b39e3-ed3a-43a1-a1ef-1537eb01b508",
+    "column": "image",
+    "old": "https://rkvbuqdjkilvqlywzjsi.supabase.co/storage/v1/object/public/images/gallery/1785487361959_4.png",
+    "new": "https://rkvbuqdjkilvqlywzjsi.supabase.co/storage/v1/object/public/images/gallery/1785487361959_4.webp"
+  },
+  {
+    "table": "gallery",
+    "id": "f5462329-b51d-47d4-9358-258e46845a8d",
+    "column": "image",
+    "old": "https://rkvbuqdjkilvqlywzjsi.supabase.co/storage/v1/object/public/images/gallery/1786006189782_WhatsApp%20Image%202026-08-06%20at%201.42.35%20PM.jpeg",
+    "new": "https://rkvbuqdjkilvqlywzjsi.supabase.co/storage/v1/object/public/images/gallery/1786006189782_WhatsApp%20Image%202026-08-06%20at%201.42.35%20PM.webp"
+  },
+  {
+    "table": "gallery",
+    "id": "6616e04e-7cf9-4768-97fd-78d5820ea7ba",
+    "column": "image",
+    "old": "https://rkvbuqdjkilvqlywzjsi.supabase.co/storage/v1/object/public/images/gallery/1790176724581_IMG_5845.jpg",
+    "new": "https://rkvbuqdjkilvqlywzjsi.supabase.co/storage/v1/object/public/images/gallery/1790176724581_IMG_5845.webp"
+  },
+  {
+    "table": "blogs",
+    "id": "14ebb2f5-d5f3-43a2-a012-daf28316531b",
+    "column": "image",
+    "old": "https://rkvbuqdjkilvqlywzjsi.supabase.co/storage/v1/object/public/images/blog/1787476229477_space.jfif",
+    "new": "https://rkvbuqdjkilvqlywzjsi.supabase.co/storage/v1/object/public/images/blog/1787476229477_space.webp"
+  },
+  {
+    "table": "blogs",
+    "id": "f5846bc5-80fc-4d73-b3ce-cc43de3f7806",
+    "column": "image",
+    "old": "https://rkvbuqdjkilvqlywzjsi.supabase.co/storage/v1/object/public/images/blog/1787475631788_nanotech.jfif",
+    "new": "https://rkvbuqdjkilvqlywzjsi.supabase.co/storage/v1/object/public/images/blog/1787475631788_nanotech.webp"
+  },
+  {
+    "table": "blogs",
+    "id": "09ae1b71-e145-4a56-b67a-c52aca9c1ec5",
+    "column": "image",
+    "old": "https://rkvbuqdjkilvqlywzjsi.supabase.co/storage/v1/object/public/images/blog/1787475892778_qp.jfif",
+    "new": "https://rkvbuqdjkilvqlywzjsi.supabase.co/storage/v1/object/public/images/blog/1787475892778_qp.webp"
+  },
+  {
+    "table": "blogs",
+    "id": "f894f6cb-f9cd-47e8-baa9-39c2c72dd180",
+    "column": "image",
+    "old": "https://rkvbuqdjkilvqlywzjsi.supabase.co/storage/v1/object/public/images/blog/1785767649779_crisper%20cas%209.jfif",
+    "new": "https://rkvbuqdjkilvqlywzjsi.supabase.co/storage/v1/object/public/images/blog/1785767649779_crisper%20cas%209.webp"
+  },
+  {
+    "table": "blogs",
+    "id": "634d34b5-c9e6-4b45-9b35-cd3fa0570d5b",
+    "column": "image",
+    "old": "https://rkvbuqdjkilvqlywzjsi.supabase.co/storage/v1/object/public/images/blog/1787476556416_sg.jfif",
+    "new": "https://rkvbuqdjkilvqlywzjsi.supabase.co/storage/v1/object/public/images/blog/1787476556416_sg.webp"
+  },
+  {
+    "table": "blogs",
+    "id": "7fee6e6c-1a08-4fec-b435-9be59392c5be",
+    "column": "image",
+    "old": "https://rkvbuqdjkilvqlywzjsi.supabase.co/storage/v1/object/public/images/blog/1785767734433_TA%20Vs%20M.jfif",
+    "new": "https://rkvbuqdjkilvqlywzjsi.supabase.co/storage/v1/object/public/images/blog/1785767734433_TA%20Vs%20M.webp"
+  },
+  {
+    "table": "projects",
+    "id": "1ed239c9-77d4-4598-a7aa-2bb5c1550e71",
+    "column": "image",
+    "old": "https://rkvbuqdjkilvqlywzjsi.supabase.co/storage/v1/object/public/images/projects/1785527747482_Cover-Image.png",
+    "new": "https://rkvbuqdjkilvqlywzjsi.supabase.co/storage/v1/object/public/images/projects/1785527747482_Cover-Image.webp"
+  },
+  {
+    "table": "projects",
+    "id": "1ed239c9-77d4-4598-a7aa-2bb5c1550e71",
+    "column": "gallery",
+    "old": "https://rkvbuqdjkilvqlywzjsi.supabase.co/storage/v1/object/public/images/projects/gallery/1785611368947_Screenshot%202026-08-02%20003843.png",
+    "new": "https://rkvbuqdjkilvqlywzjsi.supabase.co/storage/v1/object/public/images/projects/gallery/1785611368947_Screenshot%202026-08-02%20003843.webp"
+  },
+  {
+    "table": "projects",
+    "id": "1ed239c9-77d4-4598-a7aa-2bb5c1550e71",
+    "column": "gallery",
+    "old": "https://rkvbuqdjkilvqlywzjsi.supabase.co/storage/v1/object/public/images/projects/gallery/1785611384772_Screenshot%202026-08-02%20003112.png",
+    "new": "https://rkvbuqdjkilvqlywzjsi.supabase.co/storage/v1/object/public/images/projects/gallery/1785611384772_Screenshot%202026-08-02%20003112.webp"
+  },
+  {
+    "table": "projects",
+    "id": "1ed239c9-77d4-4598-a7aa-2bb5c1550e71",
+    "column": "gallery",
+    "old": "https://rkvbuqdjkilvqlywzjsi.supabase.co/storage/v1/object/public/images/projects/gallery/1785611427974_Screenshot%202026-08-02%20003251.png",
+    "new": "https://rkvbuqdjkilvqlywzjsi.supabase.co/storage/v1/object/public/images/projects/gallery/1785611427974_Screenshot%202026-08-02%20003251.webp"
+  },
+  {
+    "table": "projects",
+    "id": "1ed239c9-77d4-4598-a7aa-2bb5c1550e71",
+    "column": "gallery",
+    "old": "https://rkvbuqdjkilvqlywzjsi.supabase.co/storage/v1/object/public/images/projects/gallery/1785611461033_Screenshot%202026-08-02%20003557.png",
+    "new": "https://rkvbuqdjkilvqlywzjsi.supabase.co/storage/v1/object/public/images/projects/gallery/1785611461033_Screenshot%202026-08-02%20003557.webp"
+  },
+  {
+    "table": "projects",
+    "id": "97470558-4e6a-4402-b6df-981bb121ef45",
+    "column": "image",
+    "old": "https://rkvbuqdjkilvqlywzjsi.supabase.co/storage/v1/object/public/images/projects/1785558922063_WhatsApp%20Image%202026-07-20%20at%209.45.29%20PM.jpeg",
+    "new": "https://rkvbuqdjkilvqlywzjsi.supabase.co/storage/v1/object/public/images/projects/1785558922063_WhatsApp%20Image%202026-07-20%20at%209.45.29%20PM.webp"
+  },
+  {
+    "table": "projects",
+    "id": "97470558-4e6a-4402-b6df-981bb121ef45",
+    "column": "gallery",
+    "old": "https://rkvbuqdjkilvqlywzjsi.supabase.co/storage/v1/object/public/images/projects/gallery/1785558980893_WhatsApp%20Image%202026-07-20%20at%209.45.29%20PM.jpeg",
+    "new": "https://rkvbuqdjkilvqlywzjsi.supabase.co/storage/v1/object/public/images/projects/gallery/1785558980893_WhatsApp%20Image%202026-07-20%20at%209.45.29%20PM.webp"
+  },
+  {
+    "table": "projects",
+    "id": "97470558-4e6a-4402-b6df-981bb121ef45",
+    "column": "gallery",
+    "old": "https://rkvbuqdjkilvqlywzjsi.supabase.co/storage/v1/object/public/images/projects/gallery/1785559035747_WhatsApp%20Image%202026-07-23%20at%2011.57.30%20AM.jpeg",
+    "new": "https://rkvbuqdjkilvqlywzjsi.supabase.co/storage/v1/object/public/images/projects/gallery/1785559035747_WhatsApp%20Image%202026-07-23%20at%2011.57.30%20AM.webp"
+  },
+  {
+    "table": "projects",
+    "id": "97470558-4e6a-4402-b6df-981bb121ef45",
+    "column": "gallery",
+    "old": "https://rkvbuqdjkilvqlywzjsi.supabase.co/storage/v1/object/public/images/projects/gallery/1785559036004_WhatsApp%20Image%202026-07-24%20at%2012.23.44%20PM.jpeg",
+    "new": "https://rkvbuqdjkilvqlywzjsi.supabase.co/storage/v1/object/public/images/projects/gallery/1785559036004_WhatsApp%20Image%202026-07-24%20at%2012.23.44%20PM.webp"
+  },
+  {
+    "table": "newsletters",
+    "id": "ae09d120-c018-411b-a7ac-980619b2e833",
+    "column": "image",
+    "old": "https://rkvbuqdjkilvqlywzjsi.supabase.co/storage/v1/object/public/images/newsletter/1790175690107_WhatsApp%20Image%202026-09-19%20at%2010.18.09%20AM.jpeg",
+    "new": "https://rkvbuqdjkilvqlywzjsi.supabase.co/storage/v1/object/public/images/newsletter/1790175690107_WhatsApp%20Image%202026-09-19%20at%2010.18.09%20AM.webp"
+  },
+  {
+    "table": "members",
+    "id": "cf7c13d5-3936-47c6-8a4a-32a3287b8c55",
+    "column": "photo",
+    "old": "https://rkvbuqdjkilvqlywzjsi.supabase.co/storage/v1/object/public/images/members/1785663034874_soham.jpeg",
+    "new": "https://rkvbuqdjkilvqlywzjsi.supabase.co/storage/v1/object/public/images/members/1785663034874_soham.webp"
+  },
+  {
+    "table": "members",
+    "id": "3d45e7bf-c32d-4f2d-8021-9864032ebeb1",
+    "column": "photo",
+    "old": "https://rkvbuqdjkilvqlywzjsi.supabase.co/storage/v1/object/public/images/members/1785585633127_Mahek_Shukla.jpeg",
+    "new": "https://rkvbuqdjkilvqlywzjsi.supabase.co/storage/v1/object/public/images/members/1785585633127_Mahek_Shukla.webp"
+  },
+  {
+    "table": "members",
+    "id": "37038ade-6bb1-4ef0-87a7-dd61ae8cdcd4",
+    "column": "photo",
+    "old": "https://rkvbuqdjkilvqlywzjsi.supabase.co/storage/v1/object/public/images/members/1785585979636_ksheeraja_2.jpeg",
+    "new": "https://rkvbuqdjkilvqlywzjsi.supabase.co/storage/v1/object/public/images/members/1785585979636_ksheeraja_2.webp"
+  },
+  {
+    "table": "members",
+    "id": "40a33c69-f86d-4e56-9934-b40a39dcaa0f",
+    "column": "photo",
+    "old": "https://rkvbuqdjkilvqlywzjsi.supabase.co/storage/v1/object/public/images/members/1785585371183_bhavya.jpeg",
+    "new": "https://rkvbuqdjkilvqlywzjsi.supabase.co/storage/v1/object/public/images/members/1785585371183_bhavya.webp"
+  },
+  {
+    "table": "members",
+    "id": "89fd378a-2808-4f04-9e92-ac8a216bf6ac",
+    "column": "photo",
+    "old": "https://rkvbuqdjkilvqlywzjsi.supabase.co/storage/v1/object/public/images/members/1786001138498_Photu1.jpg",
+    "new": "https://rkvbuqdjkilvqlywzjsi.supabase.co/storage/v1/object/public/images/members/1786001138498_Photu1.webp"
+  },
+  {
+    "table": "members",
+    "id": "a0de49ca-9c90-41f7-aa77-fd1cc2371850",
+    "column": "photo",
+    "old": "https://rkvbuqdjkilvqlywzjsi.supabase.co/storage/v1/object/public/images/members/1785585118783_parag_og.jpeg",
+    "new": "https://rkvbuqdjkilvqlywzjsi.supabase.co/storage/v1/object/public/images/members/1785585118783_parag_og.webp"
+  },
+  {
+    "table": "members",
+    "id": "252ca2b9-e65a-4a34-87af-07ec324d9533",
+    "column": "photo",
+    "old": "https://rkvbuqdjkilvqlywzjsi.supabase.co/storage/v1/object/public/images/members/1785585673458_nishtha.jpg",
+    "new": "https://rkvbuqdjkilvqlywzjsi.supabase.co/storage/v1/object/public/images/members/1785585673458_nishtha.webp"
+  },
+  {
+    "table": "members",
+    "id": "8cf7f772-c238-4a14-a746-bb4007e68e55",
+    "column": "photo",
+    "old": "https://rkvbuqdjkilvqlywzjsi.supabase.co/storage/v1/object/public/images/members/1785585467078_Aditya_M.jpg",
+    "new": "https://rkvbuqdjkilvqlywzjsi.supabase.co/storage/v1/object/public/images/members/1785585467078_Aditya_M.webp"
+  },
+  {
+    "table": "mentors",
+    "id": "f641df9c-a084-454f-b907-81e23fa27994",
+    "column": "photo",
+    "old": "https://rkvbuqdjkilvqlywzjsi.supabase.co/storage/v1/object/public/images/mentors/1785587278392_shamlaMaam.jpeg",
+    "new": "https://rkvbuqdjkilvqlywzjsi.supabase.co/storage/v1/object/public/images/mentors/1785587278392_shamlaMaam.webp"
+  },
+  {
+    "table": "mentors",
+    "id": "7c8f1f58-c72e-4783-9274-28fc1be574dc",
+    "column": "photo",
+    "old": "https://rkvbuqdjkilvqlywzjsi.supabase.co/storage/v1/object/public/images/mentors/1785587307104_sumedha.png",
+    "new": "https://rkvbuqdjkilvqlywzjsi.supabase.co/storage/v1/object/public/images/mentors/1785587307104_sumedha.webp"
+  },
+  {
+    "table": "mentors",
+    "id": "24c8615c-ea0c-4c07-bdd0-e15bf6e707a5",
+    "column": "photo",
+    "old": "https://rkvbuqdjkilvqlywzjsi.supabase.co/storage/v1/object/public/images/mentors/1785587344269_yogeshSir.jpg",
+    "new": "https://rkvbuqdjkilvqlywzjsi.supabase.co/storage/v1/object/public/images/mentors/1785587344269_yogeshSir.webp"
+  }
+]

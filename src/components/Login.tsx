@@ -1,10 +1,13 @@
+"use client";
+
+import Image from "next/image";
 import React, { useState } from 'react';
 import { motion } from 'motion/react';
-import { useNavigate } from 'react-router-dom';
+import { useRouter } from 'next/navigation';
 import { Eye, EyeOff, ArrowRight } from 'lucide-react';
 
 export default function Login() {
-  const navigate = useNavigate();
+  const router = useRouter();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -19,7 +22,7 @@ export default function Login() {
     setTimeout(() => {
       if (email === 'admin@iris.club' && password === 'iris2026') {
         localStorage.setItem('iris_auth', 'true');
-        navigate('/dashboard');
+        router.push('/dashboard');
       } else {
         setError('Invalid email or password.');
       }
@@ -44,7 +47,7 @@ export default function Login() {
         />
 
         <div className="relative z-10 text-center px-12">
-          <img src="/logo.png" alt="IRIS" className="w-20 h-20 mx-auto mb-6" />
+          <Image width={80} height={80} src="/logo.png" alt="IRIS" className="w-20 h-20 mx-auto mb-6" />
           <h2 className="font-funnel font-bold text-5xl text-white mb-3">I.R.I.S</h2>
           <p className="text-gray-400 text-sm max-w-xs mx-auto leading-relaxed">
             Internal portal for IRIS club members. Manage events, projects, and team operations.
@@ -61,7 +64,7 @@ export default function Login() {
         >
           {/* Mobile logo */}
           <div className="lg:hidden flex items-center gap-3 mb-10">
-            <img src="/logo.png" alt="IRIS" className="w-10 h-10" />
+            <Image width={40} height={40} src="/logo.png" alt="IRIS" className="w-10 h-10" />
             <span className="font-funnel font-bold text-xl text-white">I.R.I.S</span>
           </div>
 

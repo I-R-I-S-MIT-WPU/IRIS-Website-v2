@@ -1,15 +1,16 @@
-import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+"use client";
+
+import React, { useState } from 'react';
+import Link from 'next/link';
 import { motion } from 'motion/react';
 import { ArrowRight } from 'lucide-react';
-import { getBlogs } from '../lib/db';
 import ScrollableTabs from './ui/ScrollableTabs';
+import SiteImage from "./ui/SiteImage";
 
 interface Blog {
   id: string;
   title: string;
   excerpt: string;
-  content: string;
   author: string;
   tag: string;
   image: string;
@@ -20,7 +21,6 @@ const HARDCODED_BLOGS: Blog[] = [
       id: 'autonomous-nav',
       title: 'Autonomous Navigation in Dense Urban Environments',
       excerpt: 'Exploring how SLAM-based systems handle real-time obstacle detection and path planning in crowded spaces using optical flow and LiDAR fusion.',
-      content: 'This paper explores the intricate mechanisms of autonomous navigation using simultaneous localization and mapping (SLAM). In rapidly evolving urban environments, our drones must handle dynamic obstacles, GPS-denied zones, and real-time replanning. We detail our approach using optical flow sensors paired with LiDAR point clouds to achieve centimeter-level accuracy in positioning.',
       author: 'Siddharth Roy',
       tag: 'Avionics',
       image: 'https://images.unsplash.com/photo-1473968512647-3e447244af8f?q=80&w=800&auto=format&fit=crop',
@@ -29,7 +29,6 @@ const HARDCODED_BLOGS: Blog[] = [
       id: 'edge-ai',
       title: 'Edge AI: Running Inference on Microcontrollers',
       excerpt: 'How we deploy quantized neural networks on resource-constrained hardware for real-time decision making on STM32 and ESP32.',
-      content: 'Deploying AI models at the edge presents unique challenges — limited memory, power constraints, and the need for real-time inference. This article covers our pipeline for quantizing PyTorch models to INT8, optimizing them with TensorFlow Lite Micro, and deploying on STM32 and ESP32 platforms for our robotics projects.',
       author: 'Vikram Mehta',
       tag: 'AI/ML',
       image: 'https://images.unsplash.com/photo-1555949963-aa79dcee981c?q=80&w=800&auto=format&fit=crop',
@@ -38,7 +37,6 @@ const HARDCODED_BLOGS: Blog[] = [
       id: 'swarm-comms',
       title: 'Decentralized Swarm Communication Protocols',
       excerpt: 'Building RF-consensus frameworks that allow drone swarms to coordinate without a central controller through emergent behavior.',
-      content: 'Traditional multi-agent systems rely on a central coordinator — a single point of failure. Our Tarzan project implements a fully decentralized consensus protocol using low-power RF mesh networks. Each agent broadcasts its state vector and receives neighbor states, achieving emergent coordination through simple local rules that produce complex global behavior.',
       author: 'Alex Rivera',
       tag: 'Robotics',
       image: 'https://images.unsplash.com/photo-1518770660439-4636190af475?q=80&w=800&auto=format&fit=crop',
@@ -47,25 +45,18 @@ const HARDCODED_BLOGS: Blog[] = [
 
 const WRITERS_TABS = ['All', 'Avionics', 'AI/ML', 'Robotics', 'Hardware', 'Software', 'Design', 'Strategy'];
 
-export default function WritersHub() {
-  const [blogs, setBlogs] = useState<Blog[]>(HARDCODED_BLOGS);
+export default function WritersHub({ rows }: { rows: any[] | null }) {
+  const [blogs] = useState<Blog[]>(() =>
+    rows?.length ? rows.slice(0, 3).map(b => ({
+      id: b.id,
+      title: b.title,
+      excerpt: b.excerpt,
+      author: b.author,
+      tag: b.tag,
+      image: b.image,
+    })) : HARDCODED_BLOGS,
+  );
   const [activeTab, setActiveTab] = useState('All');
-
-  useEffect(() => {
-    getBlogs(true).then((data: any[]) => {
-      if (data?.length) {
-        setBlogs(data.slice(0, 3).map(b => ({
-          id: b.id,
-          title: b.title,
-          excerpt: b.excerpt,
-          content: b.content,
-          author: b.author,
-          tag: b.tag,
-          image: b.image,
-        })));
-      }
-    }).catch(() => {});
-  }, []);
 
   const displayBlogs = activeTab === 'All' 
     ? blogs 
@@ -94,7 +85,7 @@ export default function WritersHub() {
         </motion.div>
 
         {/* Grid of consistent cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {displayBlogs.map((blog, idx) => (
             <motion.div
               key={blog.id}
@@ -104,39 +95,38 @@ export default function WritersHub() {
               transition={{ delay: idx * 0.1 }}
             >
               <Link
-                to={`/blog/${blog.id}`}
-                className="bg-zinc-900 border border-white/5 rounded-3xl overflow-hidden flex flex-col group hover:border-iris-purple/20 transition-all block h-full"
+                href={`/blog/${blog.id}`}
+                prefetch={false}
+                className="group flex h-full flex-col overflow-hidden rounded-3xl border border-white/10 bg-zinc-900 transition-colors hover:border-iris-purple/40 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-iris-purple"
               >
-              {/* Image */}
-              <div className="h-[196px] overflow-hidden">
-                <img
-                  src={blog.image}
-                  alt={blog.title}
-                  referrerPolicy="no-referrer"
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                />
-              </div>
+                {/* Covers are 16:9 graphics with text in them, so the frame matches to avoid cropping */}
+                <div className="aspect-video overflow-hidden bg-zinc-800">
+                  <SiteImage
+                    sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                    src={blog.image}
+                    alt=""
+                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                </div>
 
-              {/* Content */}
-              <div className="p-6 pb-10 flex flex-col flex-grow justify-between min-h-[250px]">
-                <div>
+                <div className="flex flex-grow flex-col p-6">
                   <span className="text-[11px] font-semibold text-iris-purple uppercase tracking-widest font-sans">{blog.tag}</span>
-                  <h3 className="font-sans font-semibold text-white text-lg mt-2 mb-3 leading-tight group-hover:text-iris-purple transition-colors">
+                  {/* Always two lines tall, so excerpts line up across cards */}
+                  <h3 className="mt-2 mb-3 min-h-[2lh] font-sans text-lg font-semibold leading-snug text-white line-clamp-2 transition-colors group-hover:text-iris-purple">
                     {blog.title}
                   </h3>
-                  <p className="text-gray-400 text-sm leading-relaxed font-sans line-clamp-3">
+                  <p className="mb-6 text-sm leading-relaxed text-gray-400 font-sans line-clamp-3">
                     {blog.excerpt}
                   </p>
-                </div>
 
-                <div className="mt-5 pt-4 border-t border-white/5 flex items-center justify-between">
-                  <span className="text-xs text-gray-500 font-sans">By {blog.author}</span>
-                  <span className="flex items-center gap-1.5 text-sm font-medium text-iris-purple group-hover:text-white transition-colors">
-                    Read More
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </span>
+                  <div className="mt-auto flex items-center justify-between gap-4 border-t border-white/10 pt-4">
+                    <span className="min-w-0 truncate text-xs text-gray-400 font-sans" title={blog.author}>By {blog.author}</span>
+                    <span className="flex shrink-0 items-center gap-1.5 whitespace-nowrap text-sm font-medium text-iris-purple transition-colors group-hover:text-white">
+                      Read More
+                      <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
+                    </span>
+                  </div>
                 </div>
-              </div>
               </Link>
             </motion.div>
           ))}

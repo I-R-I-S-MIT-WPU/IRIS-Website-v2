@@ -1,12 +1,42 @@
-import React from "react";
+"use client";
+
+import { useEffect, useState } from "react";
 import { motion } from "motion/react";
 import { ChevronRight } from "lucide-react";
-// import Spline from '@splinetool/react-spline';
-import { lazy, Suspense } from "react";
+import dynamic from "next/dynamic";
+import ErrorBoundary from "./ui/ErrorBoundary";
 
-const Spline = lazy(() => import("@splinetool/react-spline"));
+// The robot is only shown from Tailwind's md breakpoint up
+const DESKTOP = "(min-width: 768px)";
 
-export default function Hero({ onJoinClick }: HeroProps) {
+const loadSpline = () => import("@splinetool/react-spline");
+const Spline = dynamic(loadSpline, { ssr: false });
+
+// Start downloading as soon as this script runs instead of after the first render
+if (typeof window !== "undefined" && window.matchMedia(DESKTOP).matches) {
+  loadSpline().catch(() => {});
+}
+
+export default function Hero() {
+  const [isDesktop, setIsDesktop] = useState(false);
+  const [isRobotReady, setIsRobotReady] = useState(false);
+
+  useEffect(() => {
+    const media = window.matchMedia(DESKTOP);
+    const update = () => {
+      if (media.matches) setIsDesktop(true);
+    };
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
+
+  // Two frames, so the scene has painted before the still fades out
+  const handleRobotLoad = () =>
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => setIsRobotReady(true)),
+    );
+
   return (
     <section
       id='hero'
@@ -48,9 +78,29 @@ export default function Hero({ onJoinClick }: HeroProps) {
 
       {/* Spline 3D scene - in front of text, hidden on mobile */}
       <div className='absolute inset-0 z-20 hidden md:block'>
-        <Suspense fallback={null}>
-          <Spline scene='https://prod.spline.design/EQThF8nDrvGZcz3o/scene.splinecode' />
-        </Suspense>
+        {/* Still of the scene's opening frame, lines up with the live robot at any window size */}
+        <picture>
+          <source media={DESKTOP} srcSet='/robot-poster.webp' />
+          <img
+            src='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='
+            alt=''
+            fetchPriority='high'
+            className={`absolute left-1/2 h-full w-auto max-w-none -translate-x-1/2 transition-opacity duration-300 ${
+              isRobotReady ? "opacity-0" : "opacity-100"
+            }`}
+          />
+        </picture>
+        {isDesktop && (
+          <div className='absolute inset-0'>
+            {/* If the robot can't load, the still above stays visible */}
+            <ErrorBoundary>
+              <Spline
+                scene='https://prod.spline.design/EQThF8nDrvGZcz3o/scene.splinecode'
+                onLoad={handleRobotLoad}
+              />
+            </ErrorBoundary>
+          </div>
+        )}
       </div>
 
       {/* Slogan and button - behind the bot (same z as IRIS text) */}

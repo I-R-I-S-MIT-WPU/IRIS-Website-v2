@@ -1,8 +1,11 @@
+"use client";
+
 import { useState, useEffect } from 'react';
 import { motion } from 'motion/react';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { ChevronDown, SlidersHorizontal, Heart, Eye, ChevronRight } from 'lucide-react';
 import { getNewsletters } from '../lib/db';
+import SiteImage from "./ui/SiteImage";
 
 
 const TABS = ['Discover', 'Technology', 'Design', 'Research', 'Engineering', 'Development', 'Events'];
@@ -87,15 +90,14 @@ export default function NewsletterPage() {
               transition={{ delay: 0.15 + idx * 0.05 }}
             >
               <Link
-                to={`/newsletter/${item.id}`}
+                href={`/newsletter/${item.id}`}
                 className="group flex flex-col aspect-square bg-zinc-950 rounded-3xl overflow-hidden border border-white/5 hover:border-iris-purple/30 transition-all hover:shadow-[0_8px_30px_rgba(144,97,249,0.15)] relative"
               >
                 {/* Card Image */}
                 <div className="h-[45%] shrink-0 overflow-hidden relative bg-zinc-900">
-                  <img
+                  <SiteImage sizes="(min-width: 768px) 50vw, 100vw"
                     src={item.image}
                     alt={item.title}
-                    referrerPolicy="no-referrer"
                     className="w-full h-full object-cover transition-transform duration-700 ease-in-out group-hover:scale-105"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/20 to-transparent pointer-events-none z-10" />

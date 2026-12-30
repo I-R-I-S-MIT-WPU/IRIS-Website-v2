@@ -1,3 +1,5 @@
+"use client";
+
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Calendar, Clock, MapPin, Users, ChevronRight, X, Sparkles, CheckCircle, Ticket } from 'lucide-react';
@@ -31,7 +33,7 @@ export default function EventsPage() {
       setEvents(INITIAL_EVENTS.map(e => ({ ...e, spots_left: e.spotsLeft, registrationsOpen: e.registrationsOpen ?? true })));
     });
   }, []);
-  const [registeringEvent, setRegisteringEvent] = useState<Event | null>(null);
+  const [registeringEvent, setRegisteringEvent] = useState<EventRow | null>(null);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);

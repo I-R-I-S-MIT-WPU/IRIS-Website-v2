@@ -1,8 +1,9 @@
+"use client";
+
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { motion, AnimatePresence } from 'motion/react';
 import { Bell, FileText, CheckCircle2, X, Mail, Send, Award, Compass, Check } from 'lucide-react';
-import { createSubscriber } from '../lib/db';
 
 export default function JoinUs() {
   const [isSubscribing, setIsSubscribing] = useState(false);
@@ -38,6 +39,8 @@ export default function JoinUs() {
     setIsSubmitting(true);
     
     try {
+      // Loaded on demand to keep the database client out of the home page bundle
+      const { createSubscriber } = await import('../lib/db');
       await createSubscriber(subscribeEmail);
       setShowSuccessMessage(`Email ${subscribeEmail} has been added to our research dispatch log!`);
       setSubscribeEmail('');
@@ -100,7 +103,7 @@ export default function JoinUs() {
               </a>
               <Link
                 id="apply-cta-btn"
-                to="/recruitment"
+                href="/recruitment"
                 className="flex items-center gap-1.5 bg-zinc-950 hover:bg-zinc-800 text-white px-6 py-2 rounded-xl text-sm font-medium transition-all cursor-pointer"
               >
                 Join Us Now <span>›</span>

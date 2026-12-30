@@ -1,8 +1,11 @@
+"use client";
+
 import { useState, useEffect } from 'react';
 import { motion } from 'motion/react';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { INITIAL_PROJECTS } from '../types';
 import { getProjects } from '../lib/db';
+import SiteImage from "./ui/SiteImage";
 
 interface ProjectRow {
   id: string;
@@ -63,15 +66,14 @@ export default function ProjectsPage() {
               className={idx === 0 ? 'md:col-span-2' : ''}
             >
               <Link
-                to={`/projects/${project.id}`}
+                href={`/projects/${project.id}`}
                 className={`group relative rounded-2xl overflow-hidden block border border-white/5 hover:border-iris-purple/20 transition-all ${
                   idx === 0 ? 'h-[380px]' : 'h-[300px]'
                 }`}
               >
-                <img
+                <SiteImage sizes="(min-width: 768px) 1200px, 100vw"
                   src={project.image}
                   alt={project.title}
-                  referrerPolicy="no-referrer"
                   className="absolute inset-0 w-full h-full object-cover brightness-[0.3] group-hover:brightness-[0.4] group-hover:scale-105 transition-all duration-700"
                 />
                 <div className="absolute inset-0 flex flex-col justify-end p-8 bg-gradient-to-t from-black/80 via-black/30 to-transparent">

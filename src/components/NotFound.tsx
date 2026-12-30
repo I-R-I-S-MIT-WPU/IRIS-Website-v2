@@ -1,4 +1,6 @@
-import { Link } from 'react-router-dom';
+"use client";
+
+import Link from 'next/link';
 import { motion } from 'motion/react';
 import { Home, ArrowLeft } from 'lucide-react';
 
@@ -89,7 +91,7 @@ export default function NotFound() {
           className="flex flex-col sm:flex-row items-center justify-center gap-4"
         >
           <Link
-            to="/"
+            href="/"
             className="group flex items-center gap-2 bg-iris-purple hover:bg-iris-purple/80 text-white px-6 py-3 rounded-xl text-sm font-medium transition-all"
           >
             <Home className="w-4 h-4 group-hover:scale-110 transition-transform" />

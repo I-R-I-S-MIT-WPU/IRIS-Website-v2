@@ -1,29 +1,19 @@
-import { useState, useEffect } from 'react';
+"use client";
+
 import { motion } from 'motion/react';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { ArrowRight, Clock } from 'lucide-react';
-import { BLOGS } from '../data/blogs';
-import { getBlogs } from '../lib/db';
+import type { BlogSummary } from '../lib/blogs';
+import { BATCH, useLazyList } from '../lib/useLazyList';
+import SiteImage from "./ui/SiteImage";
 
-export default function ResearchPage() {
-  const [blogs, setBlogs] = useState<any[]>([]);
-
-  useEffect(() => {
-    getBlogs(true).then((data: any[]) => {
-      if (data?.length) {
-        setBlogs(data);
-      } else {
-        setBlogs(BLOGS.map(b => ({ ...b, read_time: b.readTime })));
-      }
-    }).catch(() => {
-      setBlogs(BLOGS.map(b => ({ ...b, read_time: b.readTime })));
-    });
-  }, []);
+export default function ResearchPage({ blogs }: { blogs: BlogSummary[] }) {
+  const { visible, hasMore, sentinelRef } = useLazyList(blogs);
 
   const tags = [...new Set(blogs.map(b => b.tag).filter(Boolean))];
 
   return (
-    <section className="relative min-h-screen py-28 px-4 sm:px-8 md:px-12 lg:px-20 bg-black overflow-hidden">
+    <section className="[overflow-anchor:none] relative min-h-screen py-28 px-4 sm:px-8 md:px-12 lg:px-20 bg-black overflow-hidden">
       <div className="absolute inset-0 pointer-events-none">
         <div className="absolute top-[10%] left-[-10%] w-[500px] h-[500px] rounded-full bg-violet-600/10 blur-[160px]" />
         <div className="absolute bottom-[15%] right-[-8%] w-[400px] h-[400px] rounded-full bg-purple-500/8 blur-[130px]" />
@@ -49,19 +39,20 @@ export default function ResearchPage() {
 
         {/* Papers list */}
         <div className="space-y-6">
-          {blogs.map((blog, idx) => (
+          {visible.map((blog, idx) => (
             <motion.div
               key={blog.id}
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: idx * 0.06 }}
+              transition={{ delay: (idx % BATCH) * 0.06 }}
             >
               <Link
-                to={`/blog/${blog.id}`}
+                href={`/blog/${blog.id}`}
+                prefetch={false}
                 className="group flex flex-col sm:flex-row gap-6 bg-zinc-900/60 border border-white/5 hover:border-iris-purple/20 rounded-2xl p-6 transition-all"
               >
                 <div className="sm:w-48 h-32 sm:h-auto rounded-xl overflow-hidden shrink-0">
-                  <img src={blog.image} alt={blog.title} referrerPolicy="no-referrer" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                  <SiteImage sizes="(min-width: 640px) 192px, 100vw" src={blog.image} alt={blog.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                 </div>
                 <div className="flex flex-col justify-center flex-grow">
                   <div className="flex items-center gap-3 mb-2">
@@ -78,7 +69,7 @@ export default function ResearchPage() {
                       <span>{blog.author}</span>
                       <span>•</span>
                       <Clock className="w-3 h-3" />
-                      <span>{(blog as any).readTime || (blog as any).read_time}</span>
+                      <span>{blog.readTime}</span>
                     </div>
                     <span className="flex items-center gap-1 text-sm text-iris-purple font-medium group-hover:gap-2 transition-all">
                       Read <ArrowRight className="w-4 h-4" />
@@ -89,6 +80,12 @@ export default function ResearchPage() {
             </motion.div>
           ))}
         </div>
+
+        {hasMore && (
+          <div ref={sentinelRef} className="py-10 text-center text-gray-500 text-sm">
+            Loading more posts...
+          </div>
+        )}
       </div>
     </section>
   );

@@ -1,40 +1,31 @@
-import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+"use client";
+
+import { useState } from 'react';
+import Link from 'next/link';
 import { motion } from 'motion/react';
 import { ShieldCheck, Database, Drone, Cpu, ChevronRight } from 'lucide-react';
 import { Project, INITIAL_PROJECTS } from '../types';
-import { getProjects } from '../lib/db';
 import ScrollableTabs from './ui/ScrollableTabs';
-
-interface ProjectsProps {
-  isOpenDirectly?: boolean;
-  onCloseDirectly?: () => void;
-}
+import SiteImage from "./ui/SiteImage";
 
 const PROJECTS_TABS = ['All', 'Hardware', 'Autonomous Systems', 'Backend', 'Core System', 'Web', 'Mobile', 'AI'];
 
-export default function Projects({ isOpenDirectly = false, onCloseDirectly }: ProjectsProps) {
-  const [projects, setProjects] = useState<Project[]>(INITIAL_PROJECTS);
+export default function Projects({ rows }: { rows: any[] | null }) {
+  const [projects] = useState<Project[]>(() =>
+    rows?.length ? rows.map(p => ({
+      id: p.id,
+      title: p.title,
+      subtitle: '',
+      shortDescription: p.short_description,
+      fullDescription: p.full_description,
+      image: p.image,
+      category: p.category,
+      techStack: p.tech_stack,
+      status: p.status,
+      lead: p.lead,
+    })) : INITIAL_PROJECTS,
+  );
   const [activeTab, setActiveTab] = useState('All');
-
-  useEffect(() => {
-    getProjects(true).then((data: any[]) => {
-      if (data?.length) {
-        setProjects(data.map(p => ({
-          id: p.id,
-          title: p.title,
-          subtitle: '',
-          shortDescription: p.short_description,
-          fullDescription: p.full_description,
-          image: p.image,
-          category: p.category,
-          techStack: p.tech_stack,
-          status: p.status,
-          lead: p.lead,
-        })));
-      }
-    }).catch(() => {});
-  }, []);
 
   const displayProjects = activeTab === 'All' 
     ? projects 
@@ -74,17 +65,16 @@ export default function Projects({ isOpenDirectly = false, onCloseDirectly }: Pr
               className={idx === 0 ? 'lg:col-span-2' : ''}
             >
               <Link
-                to={`/projects/${project.id}`}
+                href={`/projects/${project.id}`}
                 className={`group relative rounded-3xl overflow-hidden block border border-white/5 hover:border-iris-purple/20 transition-all ${
                   idx === 0 ? 'h-[400px]' : 'h-[320px]'
                 }`}
               >
               {/* Background Image */}
               <div className="absolute inset-0 z-0">
-                <img
+                <SiteImage sizes="(min-width: 768px) 1200px, 100vw"
                   src={project.image}
                   alt={project.title}
-                  referrerPolicy="no-referrer"
                   className="w-full h-full object-cover brightness-[0.3] group-hover:brightness-[0.4] group-hover:scale-105 transition-all duration-700"
                 />
               </div>

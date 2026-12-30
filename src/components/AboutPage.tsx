@@ -1,3 +1,5 @@
+"use client";
+
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { MapPin, Linkedin, Github, Instagram, X } from "lucide-react";
@@ -7,6 +9,7 @@ import {
   MEMBERS as FALLBACK_MEMBERS,
   LOCATIONS,
 } from "../data/team";
+import SiteImage from "./ui/SiteImage";
 
 interface MemberRow {
   id: string;
@@ -123,10 +126,9 @@ export default function AboutPage() {
               <div
                 key={mentor.id}
                 className='bg-zinc-900/80 border border-white/5 rounded-2xl p-6 flex items-center gap-4'>
-                <img
+                <SiteImage sizes="56px"
                   src={mentor.photo}
                   alt={mentor.name}
-                  referrerPolicy='no-referrer'
                   className='w-14 h-14 rounded-full object-cover'
                 />
                 <div>
@@ -156,10 +158,9 @@ export default function AboutPage() {
                 key={member.id}
                 onClick={() => setSelectedMember(member)}
                 className='group bg-zinc-900/80 border border-white/5 hover:border-iris-purple/30 rounded-2xl p-5 text-center cursor-pointer transition-all'>
-                <img
+                <SiteImage sizes="80px"
                   src={member.photo}
                   alt={member.name}
-                  referrerPolicy='no-referrer'
                   className='w-20 h-20 rounded-full object-cover mx-auto mb-3 group-hover:ring-2 group-hover:ring-iris-purple/50 transition-all'
                 />
                 <p className='text-white font-semibold text-sm mb-0.5'>
@@ -242,10 +243,9 @@ export default function AboutPage() {
                 className='absolute top-4 right-4 text-gray-400 hover:text-white cursor-pointer'>
                 <X className='w-5 h-5' />
               </button>
-              <img
+              <SiteImage sizes="96px"
                 src={selectedMember.photo}
                 alt={selectedMember.name}
-                referrerPolicy='no-referrer'
                 className='w-24 h-24 rounded-full object-cover mx-auto mb-4'
               />
               <h3 className='text-white font-bold text-xl mb-1'>

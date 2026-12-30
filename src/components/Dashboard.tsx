@@ -1,5 +1,7 @@
+"use client";
+
 import React, { useEffect, useState, useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import { useRouter } from "next/navigation";
 import { motion } from "motion/react";
 import {
   LogOut,
@@ -22,6 +24,7 @@ import {
   FileSpreadsheet,
   Ticket,
 } from "lucide-react";
+import Image from "next/image";
 import * as db from "../lib/db";
 import * as XLSX from "xlsx";
 
@@ -37,18 +40,18 @@ type Tab =
   | "newsletters";
 
 export default function Dashboard() {
-  const navigate = useNavigate();
+  const router = useRouter();
   const [tab, setTab] = useState<Tab>("overview");
 
   React.useEffect(() => {
     if (!localStorage.getItem("iris_auth")) {
-      navigate("/login");
+      router.push("/login");
     }
-  }, [navigate]);
+  }, [router]);
 
   const handleLogout = () => {
     localStorage.removeItem("iris_auth");
-    navigate("/login");
+    router.push("/login");
   };
 
   const tabs: { key: Tab; label: string; icon: any }[] = [
@@ -73,7 +76,7 @@ export default function Dashboard() {
       <div className='max-w-6xl mx-auto relative z-10'>
         <div className='flex items-center justify-between mb-8'>
           <div className='flex items-center gap-3'>
-            <img src='/logo.png' alt='IRIS' className='w-10 h-10' />
+            <Image width={40} height={40} src='/logo.png' alt='IRIS' className='w-10 h-10' />
             <div>
               <h1 className='font-funnel font-bold text-2xl text-white'>
                 Dashboard
@@ -357,8 +360,7 @@ function BlogEditor({
     if (!file) return;
     setUploading(true);
     try {
-      const path = `blog/${Date.now()}_${file.name}`;
-      const url = await db.uploadFile("images", path, file);
+      const url = await db.uploadImage("blog", file);
       setForm((p) => ({ ...p, image: url }));
       setImagePreview(url);
     } catch {
@@ -1069,8 +1071,7 @@ function ProjectEditor({
     if (!file) return;
     setUploading(true);
     try {
-      const path = `projects/${Date.now()}_${file.name}`;
-      const url = await db.uploadFile("images", path, file);
+      const url = await db.uploadImage("projects", file);
       setForm((p) => ({ ...p, image: url }));
       setImagePreview(url);
     } catch {
@@ -1088,8 +1089,7 @@ function ProjectEditor({
     const newUrls: string[] = [];
     for (let i = 0; i < files.length; i++) {
       try {
-        const path = `projects/gallery/${Date.now()}_${files[i].name}`;
-        const url = await db.uploadFile("images", path, files[i]);
+        const url = await db.uploadImage("projects/gallery", files[i]);
         newUrls.push(url);
       } catch {
         /* skip failed */
@@ -1658,8 +1658,7 @@ function MemberEditor({
     if (!file) return;
     setUploading(true);
     try {
-      const path = `members/${Date.now()}_${file.name}`;
-      const url = await db.uploadFile("images", path, file);
+      const url = await db.uploadImage("members", file);
       setForm((p) => ({ ...p, photo: url }));
       setPhotoPreview(url);
     } catch {
@@ -2023,8 +2022,7 @@ function MentorEditor({
     if (!file) return;
     setUploading(true);
     try {
-      const path = `mentors/${Date.now()}_${file.name}`;
-      const url = await db.uploadFile("images", path, file);
+      const url = await db.uploadImage("mentors", file);
       setForm((p) => ({ ...p, photo: url }));
       setPhotoPreview(url);
     } catch {
@@ -2336,8 +2334,7 @@ function FormEditor({
     if (!file) return;
     setUploading(true);
     try {
-      const path = `${field}/${Date.now()}_${file.name}`;
-      const url = await db.uploadFile("images", path, file);
+      const url = await db.uploadImage(field, file);
       setForm((p) => ({ ...p, [field]: url }));
     } catch {
       alert("Upload failed");
@@ -2503,8 +2500,7 @@ function GalleryTab() {
     if (!file) return;
     setUploading(true);
     try {
-      const path = `gallery/${Date.now()}_${file.name}`;
-      const url = await db.uploadFile("images", path, file);
+      const url = await db.uploadImage("gallery", file);
       await db.createGalleryImage({ image: url });
       load();
     } catch {
@@ -3565,8 +3561,7 @@ function NewsletterEditor({
     if (!file) return;
     setUploading(true);
     try {
-      const path = `newsletter/${Date.now()}_${file.name}`;
-      const url = await db.uploadFile("images", path, file);
+      const url = await db.uploadImage("newsletter", file);
       setForm((p) => ({ ...p, image: url }));
       setImagePreview(url);
     } catch {

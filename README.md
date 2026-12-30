@@ -27,13 +27,12 @@ We ship real products, not just prototypes.
 
 ## 🛠️ Tech Stack
 
-- **Frontend**: React 18 + TypeScript + Vite
+- **Frontend**: Next.js (App Router) + React 19 + TypeScript
 - **Styling**: Tailwind CSS
 - **Animations**: Framer Motion
 - **Database**: Supabase (PostgreSQL)
 - **Storage**: Supabase Storage
 - **Email**: EmailJS
-- **Routing**: React Router v6
 - **Deployment**: Vercel
 
 ---
@@ -42,6 +41,7 @@ We ship real products, not just prototypes.
 
 ```
 src/
+├── app/               # Routes & layouts (Next.js App Router)
 ├── components/        # React components
 │   ├── Hero.tsx
 │   ├── AboutUs.tsx
@@ -54,8 +54,7 @@ src/
 │   ├── supabase.ts   # Supabase client
 │   └── emailjs.ts    # Email service
 ├── data/             # Static data & constants
-├── types/            # TypeScript types
-└── App.tsx           # Routes & layout
+└── types.ts          # TypeScript types
 ```
 
 ---
@@ -63,7 +62,7 @@ src/
 ## ⚡ Quick Start
 
 ### Prerequisites
-- Node.js 18+
+- Node.js 20.9+
 - npm or yarn
 - Supabase account
 - EmailJS account (for recruitment emails)
@@ -82,8 +81,8 @@ npm install
 ### 3. Environment Setup
 Create a `.env.local` file:
 ```env
-VITE_SUPABASE_URL=your_supabase_url
-VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
+NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
 ```
 
 ### 4. Database Setup
@@ -107,7 +106,7 @@ Configure EmailJS in `src/lib/emailjs.ts`:
 npm run dev
 ```
 
-Visit `http://localhost:5173`
+Visit `http://localhost:3000`
 
 ---
 
@@ -135,7 +134,7 @@ npm run build
 
 ### Preview Production Build
 ```bash
-npm run preview
+npm start
 ```
 
 ### Deploy to Vercel
@@ -186,6 +185,12 @@ We welcome contributions! Please follow these steps:
 ## 📄 License
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+---
+
+## 🔤 Font Credits
+
+Headline font: **Hanson Bold** by Finn Hanberg, [Hanson Method](https://www.instagram.com/hanson.method) (Creative Commons).
 
 ---
 

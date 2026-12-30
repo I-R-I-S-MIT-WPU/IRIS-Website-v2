@@ -1,24 +1,19 @@
+"use client";
+
+import Image from "next/image";
 import React, { useState, useEffect } from "react";
-import { useNavigate, useLocation, redirect } from "react-router-dom";
+import { usePathname, useRouter } from "next/navigation";
 import { Menu, X, ChevronRight } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 
-interface NavbarProps {
-  onScrollToSection: (sectionId: string) => void;
-  onOpenProjects: () => void;
-}
-
-export default function Navbar({
-  onScrollToSection,
-  onOpenProjects,
-}: NavbarProps) {
-  const navigate = useNavigate();
-  const location = useLocation();
+export default function Navbar() {
+  const router = useRouter();
+  const pathname = usePathname();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isVisible, setIsVisible] = useState(true);
 
   // Check if we are on a newsletter page
-  const isNewsletterPage = location.pathname.startsWith("/newsletter");
+  const isNewsletterPage = pathname.startsWith("/newsletter");
 
   useEffect(() => {
     if (!isNewsletterPage) {
@@ -63,7 +58,7 @@ export default function Navbar({
     }
 
     if (nextItem.path) {
-      navigate(nextItem.path);
+      router.push(nextItem.path);
       setIsMobileMenuOpen(false);
     }
   };
@@ -79,9 +74,9 @@ export default function Navbar({
           {/* Logo - bigger */}
           <button
             id='nav-logo-btn'
-            onClick={() => navigate("/")}
+            onClick={() => router.push("/")}
             className='group cursor-pointer focus:outline-none flex-shrink-0'>
-            <img
+            <Image width={40} height={40} loading="eager"
               src='/logo.png'
               alt='IRIS Logo'
               className='w-10 h-10 object-contain group-hover:scale-105 transition-transform'
