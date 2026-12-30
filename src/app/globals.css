@@ -19,6 +19,8 @@
 
 @import '@fontsource/funnel-display/400.css';
 @import '@fontsource/funnel-display/700.css';
+
+@import '@fontsource/unifrakturcook/700.css';
 @import "tailwindcss";
 
 @theme {
@@ -27,6 +29,7 @@
   --font-hanson: var(--font-hanson-bold), sans-serif;
   --font-poppins: "Poppins", sans-serif;
   --font-funnel: "Funnel Display", sans-serif;
+  --font-masthead: "UnifrakturCook", serif;
   --font-mono: "JetBrains Mono", monospace;
   
   --color-iris-purple: #9061f9;

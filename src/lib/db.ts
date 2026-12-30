@@ -1,5 +1,9 @@
 import { supabase } from "./supabase";
 
+// PGRST116: no such row. 22P02: the id is not a uuid.
+export const isNotFoundError = (error: any) =>
+  error?.code === "PGRST116" || error?.code === "22P02";
+
 // ─── ADMIN SESSION ───────────────────────────────────────
 
 export async function isAdmin(): Promise<boolean> {

@@ -1,5 +1,5 @@
 import { BLOGS, type BlogPost } from "../data/blogs";
-import { getBlogById, getBlogs } from "./db";
+import { getBlogById, getBlogs, isNotFoundError } from "./db";
 
 export type BlogSummary = Omit<BlogPost, "content">;
 
@@ -29,9 +29,8 @@ export async function getBlogPost(id: string): Promise<BlogPost | null> {
   try {
     const row = await getBlogById(id);
     return { ...toSummary(row), content: row.content };
-  } catch (error: any) {
-    // PGRST116: no such row. 22P02: id is not a uuid.
-    if (error?.code === "PGRST116" || error?.code === "22P02") return null;
+  } catch (error) {
+    if (isNotFoundError(error)) return null;
     throw error;
   }
 }

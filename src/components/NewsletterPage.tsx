@@ -1,145 +1,128 @@
 "use client";
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { motion } from 'motion/react';
 import Link from 'next/link';
-import { ChevronDown, SlidersHorizontal, Heart, Eye, ChevronRight } from 'lucide-react';
-import { getNewsletters } from '../lib/db';
+import { ArrowRight } from 'lucide-react';
 import SiteImage from "./ui/SiteImage";
 
+const ALL = 'All';
 
-const TABS = ['Discover', 'Technology', 'Design', 'Research', 'Engineering', 'Development', 'Events'];
+// Tags are typed into the dashboard as "Technology, Research"
+const tagsOf = (newsletter: any): string[] =>
+  (newsletter.tag || '').split(',').map((t: string) => t.trim()).filter(Boolean);
 
-export default function NewsletterPage() {
-  const [activeTab, setActiveTab] = useState('Discover');
-  const [newsletters, setNewsletters] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
+export default function NewsletterPage({ newsletters }: { newsletters: any[] }) {
+  const [activeTab, setActiveTab] = useState(ALL);
 
-
-
-  useEffect(() => {
-    getNewsletters(true).then((data) => {
-      setNewsletters(data || []);
-      setLoading(false);
-    });
-  }, []);
-
-  // Filter based on tab
-  const displayNewsletters = activeTab === 'Discover' 
-    ? newsletters 
-    : newsletters.filter(n => n.tag === activeTab);
+  const tabs = [ALL, ...new Set(newsletters.flatMap(tagsOf))];
+  const shown = activeTab === ALL ? newsletters : newsletters.filter(n => tagsOf(n).includes(activeTab));
 
   return (
-    <section className="relative min-h-screen py-16 px-4 sm:px-8 md:px-12 lg:px-20 bg-black overflow-hidden">
+    <section className="relative min-h-screen overflow-hidden bg-black px-4 py-16 sm:px-8 md:px-12 lg:px-20">
       {/* Ambient background glows */}
-      <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-[10%] right-[-10%] w-[500px] h-[500px] rounded-full bg-purple-600/10 blur-[160px]" />
-        <div className="absolute bottom-[20%] left-[-8%] w-[400px] h-[400px] rounded-full bg-violet-500/8 blur-[130px]" />
+      <div className="pointer-events-none absolute inset-0">
+        <div className="absolute top-[10%] right-[-10%] h-[500px] w-[500px] rounded-full bg-purple-600/10 blur-[160px]" />
+        <div className="absolute bottom-[20%] left-[-8%] h-[400px] w-[400px] rounded-full bg-violet-500/8 blur-[130px]" />
       </div>
 
-      <div className="max-w-7xl mx-auto relative z-10">
-        
-        {/* Header Section */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="text-center mb-16"
-        >
-          <h1 className="font-funnel font-bold text-5xl sm:text-6xl text-white tracking-tight mb-4">
+      <div className="relative z-10 mx-auto max-w-6xl">
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-10">
+          <h1 className="mb-4 font-funnel text-6xl font-bold tracking-tight text-white sm:text-7xl md:text-8xl">
             Newsletter
           </h1>
-          <p className="text-gray-400 text-lg font-sans mb-6">
-            Inspirational stories and updates for our community
-          </p>
+          <p className="text-lg text-gray-400">Inspirational stories and updates for our community</p>
         </motion.div>
 
-        {/* Filter Bar */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
-          className="flex flex-col md:flex-row items-center justify-center mb-20"
-        >
-          <div className="flex items-center gap-4 w-full md:w-auto overflow-x-auto pb-2 md:pb-0 hide-scrollbar">
-            {/* Tabs */}
-            <div className="flex items-center gap-2">
-              {TABS.map((tab) => (
-                <button
-                  key={tab}
-                  onClick={() => setActiveTab(tab)}
-                  className={`px-6 py-2.5 rounded-full text-sm font-medium transition-all duration-300 shrink-0 ${
-                    activeTab === tab 
-                      ? 'bg-iris-purple text-white shadow-[0_4px_14px_rgba(144,97,249,0.3)]' 
-                      : 'text-gray-400 hover:text-white hover:bg-zinc-900'
-                  }`}
-                >
-                  {tab}
-                </button>
-              ))}
-            </div>
-          </div>
-        </motion.div>
-
-        {/* Grid of Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto">
-          {displayNewsletters.map((item, idx) => (
-            <motion.div
-              key={item.id}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.15 + idx * 0.05 }}
-            >
-              <Link
-                href={`/newsletter/${item.id}`}
-                className="group flex flex-col aspect-square bg-zinc-950 rounded-3xl overflow-hidden border border-white/5 hover:border-iris-purple/30 transition-all hover:shadow-[0_8px_30px_rgba(144,97,249,0.15)] relative"
+        {/* A filter is only useful with more than one issue */}
+        {newsletters.length > 1 && (
+          <div className="mb-10 flex flex-wrap gap-2">
+            {tabs.map((tab) => (
+              <button
+                key={tab}
+                type="button"
+                aria-pressed={activeTab === tab}
+                onClick={() => setActiveTab(tab)}
+                className={`cursor-pointer rounded-full border px-5 py-2.5 text-sm font-medium transition-colors ${
+                  activeTab === tab
+                    ? 'border-iris-purple bg-iris-purple text-white'
+                    : 'border-white/10 text-gray-300 hover:border-white/30 hover:text-white'
+                }`}
               >
-                {/* Card Image */}
-                <div className="h-[45%] shrink-0 overflow-hidden relative bg-zinc-900">
-                  <SiteImage sizes="(min-width: 768px) 50vw, 100vw"
-                    src={item.image}
-                    alt={item.title}
-                    className="w-full h-full object-cover transition-transform duration-700 ease-in-out group-hover:scale-105"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/20 to-transparent pointer-events-none z-10" />
-                </div>
-
-                {/* Card Content */}
-                <div className="p-8 sm:p-10 flex flex-col flex-grow justify-between relative z-20 -mt-6">
-                  <div>
-                    <p className="text-iris-purple text-[11px] font-semibold uppercase tracking-widest mb-3 font-sans">
-                      {item.tag}
-                    </p>
-                    <h3 className="font-funnel font-bold text-2xl sm:text-3xl text-white tracking-tight leading-tight mb-4 group-hover:text-iris-purple transition-colors">
-                      {item.title}
-                    </h3>
-                  </div>
-
-                  {/* Card Footer */}
-                  <div className="mt-8 flex items-center justify-between border-t border-white/5 pt-6">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-full bg-zinc-800 border border-white/10 flex items-center justify-center text-sm font-bold text-white overflow-hidden shadow-inner">
-                        {item.author.split(' ').map(n => n[0]).join('')}
-                      </div>
-                      <span className="text-white text-sm font-medium">{item.author}</span>
-                    </div>
-                    
-                    <div className="flex items-center gap-2 bg-zinc-900 border border-white/10 text-white px-5 py-2.5 rounded-xl text-xs font-medium transition-all group-hover:bg-zinc-800">
-                      Read
-                      <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-                    </div>
-                  </div>
-                </div>
-              </Link>
-            </motion.div>
-          ))}
-        </div>
-
-        {displayNewsletters.length === 0 && (
-          <div className="text-center text-gray-500 py-20">
-            No newsletters found for this category.
+                {tab}
+              </button>
+            ))}
           </div>
         )}
 
+        <div className="grid gap-6 md:grid-cols-2">
+          {shown.map((item, idx) => {
+            const isLead = idx === 0;
+            return (
+              <motion.div
+                key={item.id}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.1 + Math.min(idx, 6) * 0.05 }}
+                className={isLead ? 'md:col-span-2' : ''}
+              >
+                <Link
+                  href={`/newsletter/${item.id}`}
+                  className={`group flex h-full flex-col overflow-hidden rounded-3xl border border-white/10 bg-zinc-900 transition-colors hover:border-iris-purple/40 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-iris-purple ${
+                    isLead ? 'md:flex-row' : 'sm:flex-row'
+                  }`}
+                >
+                  {/* Covers are portrait pages, shown whole */}
+                  <div className={`flex shrink-0 items-center justify-center bg-zinc-800 p-6 ${isLead ? 'md:w-[42%] md:p-10' : 'sm:w-44 sm:p-4'}`}>
+                    {item.image ? (
+                      <SiteImage
+                        sizes={isLead ? '320px' : '220px'}
+                        eager={isLead}
+                        src={item.image}
+                        alt=""
+                        className={`aspect-[3/4] w-full object-contain drop-shadow-[0_12px_24px_rgba(0,0,0,0.5)] transition-transform duration-500 group-hover:-translate-y-1 ${
+                          isLead ? 'max-w-[320px]' : 'max-w-[220px]'
+                        }`}
+                      />
+                    ) : (
+                      <span aria-hidden className="py-10 text-center font-masthead text-4xl leading-tight text-white/70">
+                        Iris Times
+                      </span>
+                    )}
+                  </div>
+
+                  <div className={`flex flex-grow flex-col p-6 ${isLead ? 'md:justify-center md:p-12' : ''}`}>
+                    <p className="mb-3 text-[11px] font-semibold uppercase tracking-widest text-iris-purple">
+                      {tagsOf(item).join(' · ')}
+                    </p>
+                    <h2 className={`mb-4 text-balance font-funnel font-bold leading-tight tracking-tight text-white transition-colors group-hover:text-iris-purple ${
+                      isLead ? 'text-3xl sm:text-4xl lg:text-5xl' : 'text-2xl'
+                    }`}>
+                      {item.title}
+                    </h2>
+                    {item.excerpt && (
+                      <p className={`mb-6 leading-relaxed text-gray-400 ${isLead ? '' : 'line-clamp-3 text-sm'}`}>{item.excerpt}</p>
+                    )}
+                    <div className={isLead ? '' : 'mt-auto'}>
+                      <p className="mb-1 text-sm text-gray-300">{item.date}</p>
+                      <p className={`mb-6 text-sm leading-relaxed text-gray-400 ${isLead ? '' : 'line-clamp-2'}`}>
+                        {item.author && `By ${item.author}`}
+                      </p>
+                      <span className="flex items-center gap-1.5 text-sm font-medium text-iris-purple transition-colors group-hover:text-white">
+                        Read this issue
+                        <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                      </span>
+                    </div>
+                  </div>
+                </Link>
+              </motion.div>
+            );
+          })}
+        </div>
+
+        {newsletters.length === 0 && (
+          <p className="py-20 text-center text-gray-400">The first issue is on its way. Check back soon.</p>
+        )}
       </div>
     </section>
   );

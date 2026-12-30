@@ -2,76 +2,66 @@
 
 import { motion } from 'motion/react';
 import Link from 'next/link';
-import { ChevronRight } from 'lucide-react';
+import { ArrowRight, ChevronRight } from 'lucide-react';
 import SiteImage from "./ui/SiteImage";
 
 export default function NewsletterCard({ newsletter }: { newsletter: any }) {
   if (!newsletter) return null;
+  const href = `/newsletter/${newsletter.id}`;
 
   return (
-    <section className="py-10 bg-black relative z-10">
-      <div className="w-full">
-        <motion.div 
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          className="flex flex-col bg-[#ffffff] py-16 sm:py-20 px-4 sm:px-8 md:px-12 lg:px-20 border-y-2 border-x-0 border-iris-purple/50 shadow-[0_8px_30px_rgba(144,97,249,0.15)]"
-        >
-          {/* Box Heading */}
-          <div className="w-full mb-12 border-b border-black/10 pb-6">
-            <h1 className="text-4xl sm:text-5xl md:text-6xl font-funnel font-bold text-black tracking-tight">
-              Our Newsletters
-            </h1>
+    <section id="newsletter" className="relative z-10 bg-white px-4 py-20 text-black sm:px-8 sm:py-24 md:px-12 lg:px-20">
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+        className="mx-auto max-w-7xl"
+      >
+        <div className="mb-12 flex flex-wrap items-end justify-between gap-4 border-b border-black/10 pb-6">
+          <h2 className="font-funnel text-4xl font-bold tracking-tight sm:text-5xl md:text-6xl">
+            Our Newsletters
+          </h2>
+          <Link href="/newsletter" className="group flex items-center gap-1.5 text-sm font-medium text-violet-700 hover:text-black transition-colors">
+            All issues
+            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+          </Link>
+        </div>
+
+        <div className="grid items-center gap-10 md:grid-cols-[1fr_minmax(0,340px)] md:gap-16">
+          <div className="order-2 md:order-1">
+            <p className="mb-4 text-xs font-semibold uppercase tracking-widest text-violet-700">Latest issue</p>
+            <h3 className="mb-5 text-balance font-serif text-3xl font-medium leading-[1.1] tracking-tight sm:text-4xl lg:text-5xl">
+              {newsletter.title}
+            </h3>
+            {newsletter.excerpt && (
+              <p className="mb-6 max-w-xl leading-relaxed text-gray-700">{newsletter.excerpt}</p>
+            )}
+            <p className="mb-8 max-w-xl text-sm leading-relaxed text-gray-600">
+              {newsletter.date && <span className="font-medium text-black">{newsletter.date}</span>}
+              {newsletter.date && newsletter.author && ' · '}
+              {newsletter.author && `By ${newsletter.author}`}
+            </p>
+            <Link
+              href={href}
+              className="group inline-flex items-center gap-2 rounded-xl bg-black px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-zinc-800"
+            >
+              Start Reading
+              <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+            </Link>
           </div>
 
-          <div className="flex flex-col lg:flex-row items-stretch justify-between gap-8 lg:gap-16 w-full">
-            {/* Left Content */}
-            <div className="lg:w-7/12 flex flex-col items-start">
-              <div className="flex flex-col">
-                {/* Title */}
-                <h2 className="font-serif font-medium text-3xl sm:text-4xl md:text-5xl text-black tracking-tight leading-[1.1] mb-4">
-                  {newsletter.title}
-                </h2>
-                
-                {/* Excerpt */}
-                {newsletter.excerpt && (
-                  <p className="text-gray-600 text-base leading-relaxed font-sans mb-8">
-                    {newsletter.excerpt}
-                  </p>
-                )}
-
-                {/* Author Info */}
-                <div className="flex items-center gap-3 mb-6">
-                  <div className="text-sm font-sans">
-                    <span className="text-black font-medium">{newsletter.author || 'IRIS Author'}</span>
-                    <span className="text-gray-400 mx-2">|</span>
-                    <span className="text-gray-500">{newsletter.date || 'Recently'}</span>
-                  </div>
-                </div>
-              </div>
-
-              <Link 
-                href={`/newsletter/${newsletter.id}`} 
-                className="group flex items-center gap-2 bg-black hover:bg-zinc-900 border border-iris-purple text-white px-6 py-3 rounded-[7px] text-sm font-medium transition-all shadow-[0_4px_14px_rgba(144,97,249,0.15)] hover:shadow-[0_4px_20px_rgba(144,97,249,0.3)] mt-auto"
-              >
-                Start Reading
-                <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-              </Link>
-            </div>
-
-          {/* Right Image */}
-          <div className="lg:w-[48%] w-full -ml-[60px]">
-            <div className="rounded-2xl overflow-hidden aspect-[16/9] border border-white/10">
-              <SiteImage sizes="(min-width: 1024px) 48vw, 100vw" 
-                src={newsletter.image || "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1000&q=80"} 
-                alt="Newsletter cover" 
-                className="w-full h-full object-cover"
+          {newsletter.image && (
+            <Link href={href} tabIndex={-1} aria-hidden className="group order-1 mx-auto w-full max-w-[260px] md:order-2 md:max-w-none">
+              <SiteImage
+                sizes="340px"
+                src={newsletter.image}
+                alt=""
+                className="aspect-[3/4] w-full rounded-lg object-contain drop-shadow-[0_18px_30px_rgba(0,0,0,0.22)] transition-transform duration-500 group-hover:-translate-y-1.5"
               />
-            </div>
-          </div>
-            </div>
-        </motion.div>
-      </div>
+            </Link>
+          )}
+        </div>
+      </motion.div>
     </section>
   );
 }
