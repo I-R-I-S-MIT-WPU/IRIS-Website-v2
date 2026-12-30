@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { Application } from "@splinetool/runtime";
 import { motion } from "motion/react";
 import { ChevronRight } from "lucide-react";
 import dynamic from "next/dynamic";
@@ -17,8 +18,14 @@ if (typeof window !== "undefined" && window.matchMedia(DESKTOP).matches) {
   loadSpline().catch(() => {});
 }
 
+// Soft gradients rather than blur filters: the browser would redo a blur on every frame of the robot
+const GLOW =
+  "absolute -inset-[35%] bg-radial-[closest-side] to-transparent";
+
 export default function Hero() {
   const [isDesktop, setIsDesktop] = useState(false);
+  const [robot, setRobot] = useState<Application | null>(null);
+  const sceneRef = useRef<HTMLDivElement>(null);
   const [isRobotReady, setIsRobotReady] = useState(false);
 
   useEffect(() => {
@@ -31,11 +38,20 @@ export default function Hero() {
     return () => media.removeEventListener("change", update);
   }, []);
 
-  // Two frames, so the scene has painted before the still fades out
-  const handleRobotLoad = () =>
-    requestAnimationFrame(() =>
-      requestAnimationFrame(() => setIsRobotReady(true)),
-    );
+  // The scene animates non-stop and is heavy, so it only runs while the hero is on screen
+  useEffect(() => {
+    if (!robot || !sceneRef.current) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return robot.stop();
+      robot.play();
+      // Two frames, so the scene has painted before the still fades out
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => setIsRobotReady(true)),
+      );
+    }, { rootMargin: "-10% 0px" }); // stop once only a sliver is left on screen
+    observer.observe(sceneRef.current);
+    return () => observer.disconnect();
+  }, [robot]);
 
   return (
     <section
@@ -46,23 +62,27 @@ export default function Hero() {
         <motion.div
           animate={{ x: [0, 40, -30, 0], y: [0, -30, 20, 0] }}
           transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }}
-          className='absolute top-[30%] left-[40%] w-[300px] sm:w-[500px] md:w-[700px] h-[300px] sm:h-[500px] md:h-[700px] rounded-full bg-iris-purple/25 blur-[120px] sm:blur-[160px]'
-        />
+          className='absolute top-[30%] left-[40%] size-[300px] sm:size-[500px] md:size-[700px]'>
+          <div className={`${GLOW} from-iris-purple/25`} />
+        </motion.div>
         <motion.div
           animate={{ x: [0, -50, 30, 0], y: [0, 40, -20, 0] }}
           transition={{ duration: 16, repeat: Infinity, ease: "easeInOut" }}
-          className='absolute top-[20%] left-[10%] w-[250px] sm:w-[400px] h-[250px] sm:h-[400px] rounded-full bg-violet-600/15 blur-[100px]'
-        />
+          className='absolute top-[20%] left-[10%] size-[250px] sm:size-[400px]'>
+          <div className={`${GLOW} from-violet-600/15`} />
+        </motion.div>
         <motion.div
           animate={{ x: [0, 30, -40, 0], y: [0, -50, 30, 0] }}
           transition={{ duration: 14, repeat: Infinity, ease: "easeInOut" }}
-          className='absolute bottom-[15%] right-[5%] w-[250px] sm:w-[450px] h-[250px] sm:h-[450px] rounded-full bg-indigo-500/15 blur-[110px]'
-        />
+          className='absolute bottom-[15%] right-[5%] size-[250px] sm:size-[450px]'>
+          <div className={`${GLOW} from-indigo-500/15`} />
+        </motion.div>
         <motion.div
           animate={{ x: [0, -20, 50, 0], y: [0, 30, -40, 0] }}
           transition={{ duration: 18, repeat: Infinity, ease: "easeInOut" }}
-          className='absolute top-[55%] right-[25%] w-[200px] sm:w-[300px] h-[200px] sm:h-[300px] rounded-full bg-purple-500/10 blur-[90px]'
-        />
+          className='absolute top-[55%] right-[25%] size-[200px] sm:size-[300px]'>
+          <div className={`${GLOW} from-purple-500/10`} />
+        </motion.div>
       </div>
 
       {/* IRIS text - behind the Spline scene, bigger and shifted up */}
@@ -77,7 +97,7 @@ export default function Hero() {
       </div>
 
       {/* Spline 3D scene - in front of text, hidden on mobile */}
-      <div className='absolute inset-0 z-20 hidden md:block'>
+      <div ref={sceneRef} className='absolute inset-0 z-20 hidden md:block'>
         {/* Still of the scene's opening frame, lines up with the live robot at any window size */}
         <picture>
           <source media={DESKTOP} srcSet='/robot-poster.webp' />
@@ -96,7 +116,7 @@ export default function Hero() {
             <ErrorBoundary>
               <Spline
                 scene='https://prod.spline.design/EQThF8nDrvGZcz3o/scene.splinecode'
-                onLoad={handleRobotLoad}
+                onLoad={setRobot}
               />
             </ErrorBoundary>
           </div>

@@ -70,7 +70,7 @@ export default function Navbar() {
         className={`fixed left-0 right-0 z-50 px-4 sm:px-6 md:px-10 lg:px-14 pointer-events-none top-4 transition-transform duration-500 ease-in-out ${
           isVisible ? "translate-y-0" : "-translate-y-[150%]"
         }`}>
-        <div className='w-full max-w-5xl mx-auto bg-white/95 backdrop-blur-md rounded-2xl flex items-center justify-between pointer-events-auto px-5 py-3 shadow-[0_12px_35px_rgba(0,0,0,0.15)] border border-white/40'>
+        <div className='w-full max-w-5xl mx-auto bg-white/95 rounded-2xl flex items-center justify-between pointer-events-auto px-5 py-3 shadow-[0_12px_35px_rgba(0,0,0,0.15)] border border-white/40'>
           {/* Logo - bigger */}
           <button
             id='nav-logo-btn'
