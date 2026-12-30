@@ -125,6 +125,11 @@ export default function Footer() {
                   </Link>
                 </li>
                 <li>
+                  <Link href="/#find-us" className="hover:text-iris-purple transition-colors text-left">
+                    Find Us
+                  </Link>
+                </li>
+                <li>
                   <Link href="/#join-us-section" className="hover:text-iris-purple transition-colors text-left">
                     Contact
                   </Link>

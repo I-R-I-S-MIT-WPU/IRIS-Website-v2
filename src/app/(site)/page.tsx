@@ -4,6 +4,7 @@ import WritersHub from "@/src/components/WritersHub";
 import NewsletterCard from "@/src/components/NewsletterCard";
 import Projects from "@/src/components/Projects";
 import Events from "@/src/components/Events";
+import FindUs from "@/src/components/FindUs";
 import JoinUs from "@/src/components/JoinUs";
 import {
   getBlogs,
@@ -54,6 +55,7 @@ export default async function HomePage() {
       <NewsletterCard newsletter={newsletters?.[0]} />
       <Projects rows={projects} />
       <Events rows={events} />
+      <FindUs />
       <JoinUs />
     </>
   );
