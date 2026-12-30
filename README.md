@@ -95,6 +95,8 @@ Run the SQL in `src/lib/schema.sql` in your Supabase SQL editor to create tables
 - `gallery` - About Us gallery images
 - `applications` - Recruitment applications
 
+Then run `src/lib/admin-auth.sql`, which sets who can read and change what.
+
 ### 5. Email Setup (Optional)
 Configure EmailJS in `src/lib/emailjs.ts`:
 1. Sign up at [emailjs.com](https://www.emailjs.com/)
@@ -112,9 +114,7 @@ Visit `http://localhost:3000`
 
 ## 🔐 Admin Dashboard
 
-Access the dashboard at `/dashboard` with credentials stored in `localStorage`:
-- Username: `admin`
-- Password: `iris@2025`
+Sign in at `/login`. Accounts are managed in Supabase; `src/lib/admin-auth.sql` explains how to add an admin.
 
 **Features:**
 - ✏️ Manage blogs, events, projects

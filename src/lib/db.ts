@@ -1,5 +1,24 @@
 import { supabase } from "./supabase";
 
+// ─── ADMIN SESSION ───────────────────────────────────────
+
+export async function isAdmin(): Promise<boolean> {
+  const { data: session } = await supabase.auth.getSession();
+  if (!session.session) return false;
+  const { data, error } = await supabase.rpc("is_admin");
+  if (error) throw error;
+  return data === true;
+}
+
+export async function signIn(email: string, password: string) {
+  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  if (error) throw error;
+}
+
+export async function signOut() {
+  await supabase.auth.signOut();
+}
+
 // ─── BLOGS ───────────────────────────────────────────────
 
 // Public lists (visibleOnly) leave out the post body; getBlogById loads it when a post is opened.
@@ -387,13 +406,9 @@ export async function unsubscribeFromApplicationExports(channel: any) {
 }
 
 export async function createApplication(app: Record<string, any>) {
-  const { data, error } = await supabase
-    .from("applications")
-    .insert(app)
-    .select()
-    .single();
+  // No .select(): applicants may submit an application but not read any back
+  const { error } = await supabase.from("applications").insert(app);
   if (error) throw error;
-  return data;
 }
 
 export async function updateApplication(
@@ -420,7 +435,7 @@ export async function deleteApplication(id: string) {
 export async function uploadFile(bucket: string, path: string, file: File) {
   const { data, error } = await supabase.storage
     .from(bucket)
-    .upload(path, file, { upsert: true, cacheControl: "31536000" });
+    .upload(path, file, { cacheControl: "31536000" });
   if (error) throw error;
   const { data: urlData } = supabase.storage
     .from(bucket)
@@ -453,6 +468,21 @@ async function toWebp(file: File): Promise<File> {
 export async function uploadImage(folder: string, file: File) {
   const image = await toWebp(file);
   return uploadFile("images", `${folder}/${Date.now()}_${image.name}`, image);
+}
+
+// The resumes bucket is private, so stored links only work once signed.
+// Returns stored link -> temporary link; links that can't be signed are left out.
+export async function getResumeLinks(storedLinks: string[], expiresInSeconds: number) {
+  const pathOf = (link: string) => decodeURIComponent(link.split("/resumes/")[1] ?? "");
+  const links = storedLinks.filter(pathOf);
+  if (!links.length) return new Map<string, string>();
+  const { data, error } = await supabase.storage
+    .from("resumes")
+    .createSignedUrls(links.map(pathOf), expiresInSeconds);
+  if (error) throw error;
+  return new Map(
+    data.flatMap((d, i) => (d.signedUrl ? [[links[i], d.signedUrl] as const] : [])),
+  );
 }
 
 export async function deleteFile(bucket: string, path: string) {

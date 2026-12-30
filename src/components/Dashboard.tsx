@@ -43,14 +43,17 @@ export default function Dashboard() {
   const router = useRouter();
   const [tab, setTab] = useState<Tab>("overview");
 
+  const [authorized, setAuthorized] = useState(false);
+
+  // Only decides what to show; the database policies are what protect the data
   React.useEffect(() => {
-    if (!localStorage.getItem("iris_auth")) {
-      router.push("/login");
-    }
+    db.isAdmin()
+      .catch(() => false)
+      .then((ok) => (ok ? setAuthorized(true) : router.replace("/login")));
   }, [router]);
 
-  const handleLogout = () => {
-    localStorage.removeItem("iris_auth");
+  const handleLogout = async () => {
+    await db.signOut();
     router.push("/login");
   };
 
@@ -65,6 +68,14 @@ export default function Dashboard() {
     { key: "applications", label: "Applications", icon: FileText },
     { key: "newsletters", label: "Newsletters", icon: FileText },
   ];
+
+  if (!authorized) {
+    return (
+      <div className='min-h-screen bg-black flex items-center justify-center'>
+        <p className='text-gray-500'>Checking access...</p>
+      </div>
+    );
+  }
 
   return (
     <section className='min-h-screen bg-black px-4 sm:px-8 py-8 relative overflow-hidden'>
@@ -2824,13 +2835,29 @@ function ApplicationsTab() {
     if (selected?.id === id) setSelected(null);
   };
 
+  const openResume = async (storedLink: string) => {
+    // Opened before the request, or the browser blocks it as a popup
+    const tab = window.open("", "_blank");
+    try {
+      const link = (await db.getResumeLinks([storedLink], 300)).get(storedLink);
+      if (!link) throw new Error("Resume not found");
+      if (tab) {
+        tab.opener = null;
+        tab.location.href = link;
+      }
+    } catch {
+      tab?.close();
+      alert("Could not open the resume.");
+    }
+  };
+
   const handleStatus = async (id: string, status: string) => {
     await db.updateApplication(id, { status });
     setApps((prev) => prev.map((a) => (a.id === id ? { ...a, status } : a)));
     if (selected?.id === id) setSelected({ ...selected, status });
   };
 
-  const exportRows = (applications: any[]) =>
+  const exportRows = (applications: any[], resumeLinks: Map<string, string>) =>
     applications.map((app) => ({
       Name: app.name || "",
       PRN: app.prn || "",
@@ -2848,7 +2875,7 @@ function ApplicationsTab() {
       "Applied At": app.created_at
         ? new Date(app.created_at).toLocaleString()
         : "",
-      "Resume URL": app.resume_url || "",
+      "Resume URL (30 days)": resumeLinks.get(app.resume_url) || "",
     }));
 
   const downloadExport = (exportFile: ApplicationExport) => {
@@ -2883,6 +2910,16 @@ function ApplicationsTab() {
     const applicationsToExport = removeDuplicatesOnExport
       ? removeDuplicateApplications(applicationsInRange)
       : applicationsInRange;
+    let resumeLinks: Map<string, string>;
+    try {
+      resumeLinks = await db.getResumeLinks(
+        applicationsToExport.map((app) => app.resume_url || ""),
+        60 * 60 * 24 * 30,
+      );
+    } catch {
+      alert("Could not prepare the resume links. Please try again.");
+      return;
+    }
     const exportFile: ApplicationExport = {
       id: `${Date.now()}`,
       fileName: `IRIS ${formatExportDate(exportStartDate)} - ${formatExportDate(exportEndDate)}.xlsx`,
@@ -2890,7 +2927,7 @@ function ApplicationsTab() {
       startDate: exportStartDate,
       endDate: exportEndDate,
       exportedAt: new Date().toISOString(),
-      rows: exportRows(applicationsToExport),
+      rows: exportRows(applicationsToExport, resumeLinks),
     };
 
     try {
@@ -3338,13 +3375,12 @@ function ApplicationsTab() {
                 </div>
               )}
               {selected.resume_url && (
-                <a
-                  href={selected.resume_url}
-                  target='_blank'
-                  rel='noopener noreferrer'
-                  className='text-iris-purple text-xs hover:underline block mt-2'>
+                <button
+                  type='button'
+                  onClick={() => openResume(selected.resume_url)}
+                  className='text-iris-purple text-xs hover:underline block mt-2 cursor-pointer'>
                   View Resume
-                </a>
+                </button>
               )}
             </div>
             <div className='flex gap-2 mt-6'>

@@ -122,39 +122,7 @@ alter table gallery enable row level security;
 alter table applications enable row level security;
 alter table application_exports enable row level security;
 
--- Public read policies
-create policy "Public read blogs" on blogs for select using (true);
-create policy "Public read events" on events for select using (true);
-create policy "Public read projects" on projects for select using (true);
-create policy "Public read members" on members for select using (true);
-create policy "Public read mentors" on mentors for select using (true);
-create policy "Public read gallery" on gallery for select using (true);
-
--- Anon insert for applications (recruitment form)
-create policy "Anon insert applications" on applications for insert with check (true);
-
--- Anon full access for dashboard (since we use localStorage auth, not Supabase auth)
-create policy "Anon manage blogs" on blogs for all using (true) with check (true);
-create policy "Anon manage events" on events for all using (true) with check (true);
-create policy "Anon manage projects" on projects for all using (true) with check (true);
-create policy "Anon manage members" on members for all using (true) with check (true);
-create policy "Anon manage mentors" on mentors for all using (true) with check (true);
-create policy "Anon manage gallery" on gallery for all using (true) with check (true);
-create policy "Anon manage applications" on applications for all using (true) with check (true);
-drop policy if exists "Anon manage application exports" on application_exports;
-drop policy if exists "Application exports read" on application_exports;
-drop policy if exists "Application exports insert" on application_exports;
-drop policy if exists "Application exports update" on application_exports;
-drop policy if exists "Application exports delete" on application_exports;
-
-create policy "Application exports read" on application_exports
-  for select to anon, authenticated using (true);
-create policy "Application exports insert" on application_exports
-  for insert to anon, authenticated with check (true);
-create policy "Application exports update" on application_exports
-  for update to anon, authenticated using (true) with check (true);
-create policy "Application exports delete" on application_exports
-  for delete to anon, authenticated using (true);
+-- Access policies are in admin-auth.sql. Run it next: until then nothing is readable or writable.
 
 grant select, insert, update, delete on table application_exports to anon, authenticated;
 

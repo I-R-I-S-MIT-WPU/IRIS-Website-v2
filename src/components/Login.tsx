@@ -5,6 +5,7 @@ import React, { useState } from 'react';
 import { motion } from 'motion/react';
 import { useRouter } from 'next/navigation';
 import { Eye, EyeOff, ArrowRight } from 'lucide-react';
+import { isAdmin, signIn, signOut } from '../lib/db';
 
 export default function Login() {
   const router = useRouter();
@@ -14,20 +15,27 @@ export default function Login() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
     if (!email || !password) { setError('All fields are required.'); return; }
     setLoading(true);
-    setTimeout(() => {
-      if (email === 'admin@iris.club' && password === 'iris2026') {
-        localStorage.setItem('iris_auth', 'true');
+    try {
+      await signIn(email, password);
+      if (await isAdmin()) {
         router.push('/dashboard');
-      } else {
-        setError('Invalid email or password.');
+        return;
       }
-      setLoading(false);
-    }, 800);
+      await signOut();
+      setError('This account does not have dashboard access.');
+    } catch (err: any) {
+      setError(
+        err?.code === 'invalid_credentials'
+          ? 'Invalid email or password.'
+          : 'Could not sign in. Please try again.',
+      );
+    }
+    setLoading(false);
   };
 
   return (
